@@ -8,7 +8,7 @@
     "热更包下载后校验 SHA-256，通过后覆盖并自动刷新，失败静默回退",
     "保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变"
   ],
-  "webBundleUrl": "https://raw.githubusercontent.com/keith-dev26/Guilao-update/main/guilao-web-64.zip",
+  "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-64.zip",
   "webSha256": "fa7c7a256af6b060b3257f57547d12308806e8c0fd18c66ae091dc86d19eb842",
   "apkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk",
   "apkSha256": "8f93e5a833f368ee2a0539618f403500b9dac067363e54f97e6e6fe1487d3b92"
