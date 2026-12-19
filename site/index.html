@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>柜佬 · 全屋定制设计师工作台</title>
+<meta name="description" content="柜佬是面向全屋定制设计师的现场量尺、报价与资料工作台：项目阶段追踪、触觉量尺照片标注、投影面积算价器、参考图库与静心堂木鱼。">
+<meta property="og:title" content="柜佬 · 全屋定制设计师工作台">
+<meta property="og:description" content="量尺、算价、资料，一台手机收好。蓝奏云 / GitHub 下载 APK，离线也能用。">
+<link rel="icon" href="assets/icon.png">
+<!--
+  柜佬单页宣传官网 · 单文件 HTML/CSS/JS
+  ─────────────────────────────────────────────
+  需要替换的下载配置在页面底部 <script> 的 DOWNLOAD_CONFIG 对象中：
+    mode        = "lanzou"（蓝奏云最新安装包，国内推荐）/ "pages"（GitHub 直链 APK）/ "releases"（GitHub Releases 备用入口）
+    lanzouUrl   = https://ssrvray.lanzout.com/iNQTZ4ka06gh （GuilaoWorkbench-v1.5.41.apk）
+    pagesApkUrl = https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk
+    versionUrl  = https://keith-dev26.github.io/Guilao-update/version.json
+    releasesUrl = https://github.com/keith-dev26/Guilao-update/releases
+  本地截图（放进同目录 assets/ 即可自动替换对应手机预览）：
+    assets/app-home.png        首页/Banner 截图
+    assets/shot-measure.png    量尺标注预览
+    assets/shot-pricing.png    算价台预览
+    assets/shot-library.png    资料库预览
+-->
+<style>
+  :root{
+    --bg-gray:#f5f5f7;
+    --bg-white:#ffffff;
+    --ink:#1d1d1f;
+    --ink-soft:#3a3a3c;
+    --muted:#6e6e73;
+    --faint:#86868b;
+    --line:rgba(0,0,0,.09);
+    --line-strong:rgba(0,0,0,.16);
+    --card:rgba(255,255,255,.76);
+    --card-solid:#ffffff;
+    --glass-top:rgba(255,255,255,.72);
+    --glass-shadow:0 12px 34px rgba(0,0,0,.08);
+    --inset-hi:rgba(255,255,255,.95);
+    --btn-bg:#1d1d1f;
+    --btn-fg:#ffffff;
+    --radius-xl:32px;
+    --radius-lg:26px;
+    --radius-md:18px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+    --font-num:"SF Pro Display","Helvetica Neue",Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{
+    scroll-behavior:smooth;
+    scroll-padding-top:88px;
+    -webkit-text-size-adjust:100%;
+  }
+  html,body{max-width:100%;overflow-x:clip}
+  body{
+    margin:0;
+    padding-bottom:86px;
+    background:var(--bg-white);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:#1d1d1f;color:#fff}
+  a{color:inherit}
+  button,input,select{font:inherit;color:inherit}
+  img{max-width:100%;display:block}
+  .skip-link{
+    position:fixed;
+    left:16px;
+    top:-80px;
+    z-index:200;
+    background:#111;
+    color:#fff;
+    text-decoration:none;
+    padding:10px 16px;
+    border-radius:999px;
+    font-size:13px;
+    transition:top .2s;
+  }
+  .skip-link:focus{top:14px}
+  .container{
+    width:min(1100px,100%);
+    margin:0 auto;
+    padding:0 24px;
+  }
+  /* ===== 顶部液态玻璃导航 ===== */
+  .topbar{
+    position:fixed;
+    left:0;
+    right:0;
+    top:0;
+    z-index:80;
+    padding:10px 16px 0;
+    pointer-events:none;
+  }
+  .nav-glass{
+    pointer-events:auto;
+    position:relative;
+    max-width:1080px;
+    height:56px;
+    margin:0 auto;
+    padding:0 9px 0 16px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    border-radius:999px;
+    background:var(--glass-top);
+    border:1px solid rgba(0,0,0,.075);
+    -webkit-backdrop-filter:saturate(180%) blur(24px);
+    backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:inset 0 1px 0 var(--inset-hi),0 8px 26px rgba(0,0,0,.06);
+    transition:background .3s,box-shadow .3s,border-color .3s;
+  }
+  .nav-glass::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(112deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 72%,rgba(255,255,255,.24) 100%);
+    mix-blend-mode:screen;
+    opacity:.75;
+  }
+  .nav-glass.is-scrolled{
+    background:rgba(255,255,255,.84);
+    box-shadow:inset 0 1px 0 var(--inset-hi),0 12px 34px rgba(0,0,0,.1);
+  }
+  .brand{
+    position:relative;
+    z-index:1;
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    text-decoration:none;
+    flex:0 0 auto;
+  }
+  .brand img{
+    width:28px;
+    height:28px;
+    border-radius:8px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.08);
+  }
+  .brand span{
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:-.02em;
+  }
+  .nav-links{
+    position:relative;
+    z-index:1;
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:2px;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--ink-soft);
+    font-size:13px;
+    font-weight:500;
+    padding:8px 11px;
+    border-radius:999px;
+    transition:color .2s,background .2s;
+    white-space:nowrap;
+  }
+  .nav-links a:hover{color:var(--ink);background:rgba(0,0,0,.045)}
+  .nav-cta{
+    position:relative;
+    z-index:1;
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:36px;
+    padding:0 15px;
+    border-radius:999px;
+    background:var(--btn-bg);
+    color:var(--btn-fg);
+    text-decoration:none;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    transition:transform .2s,background .2s;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{background:#000;transform:translateY(-1px)}
+  /* ===== 底部液态玻璃 Dock ===== */
+  .dock{
+    position:fixed;
+    left:50%;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    z-index:70;
+    display:flex;
+    align-items:center;
+    gap:2px;
+    padding:6px;
+    border-radius:999px;
+    background:rgba(255,255,255,.7);
+    border:1px solid rgba(0,0,0,.085);
+    -webkit-backdrop-filter:saturate(180%) blur(26px);
+    backdrop-filter:saturate(180%) blur(26px);
+    box-shadow:inset 0 1px 0 var(--inset-hi),0 14px 38px rgba(0,0,0,.13);
+  }
+  .dock::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(125deg,rgba(255,255,255,.6),transparent 32%,transparent 68%,rgba(255,255,255,.26));
+    mix-blend-mode:screen;
+  }
+  .dock a{
+    position:relative;
+    z-index:1;
+    width:66px;
+    height:48px;
+    border-radius:999px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    text-decoration:none;
+    color:#6e6e73;
+    font-size:9.5px;
+    font-weight:500;
+    transition:color .22s,background .22s,transform .22s;
+  }
+  .dock a svg{width:17px;height:17px}
+  .dock a:hover{color:#1d1d1f}
+  .dock a.is-active{
+    color:#1d1d1f;
+    background:rgba(0,0,0,.06);
+  }
+  .dock a.dock-download{
+    color:#fff;
+    background:#1d1d1f;
+    margin-left:3px;
+  }
+  .dock a.dock-download:hover{background:#000;color:#fff}
+  /* ===== 通用按钮 ===== */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:48px;
+    padding:0 22px;
+    border-radius:999px;
+    border:1px solid transparent;
+    text-decoration:none;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    cursor:pointer;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,box-shadow .25s;
+    -webkit-tap-highlight-color:transparent;
+    white-space:nowrap;
+  }
+  .btn svg{width:17px;height:17px;flex:0 0 auto}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{
+    background:#1d1d1f;
+    color:#fff;
+    box-shadow:0 10px 24px rgba(0,0,0,.14);
+  }
+  .btn-primary:hover{background:#000;box-shadow:0 12px 28px rgba(0,0,0,.19)}
+  .btn-ghost{
+    background:rgba(255,255,255,.58);
+    border-color:var(--line-strong);
+    color:var(--ink);
+    -webkit-backdrop-filter:blur(18px);
+    backdrop-filter:blur(18px);
+  }
+  .btn-ghost:hover{border-color:rgba(0,0,0,.3);background:rgba(255,255,255,.88)}
+  .btn-small{min-height:40px;padding:0 17px;font-size:13.5px}
+  /* ===== 首屏 ===== */
+  .hero{
+    position:relative;
+    background:var(--bg-gray);
+    padding:126px 0 76px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    width:640px;
+    height:640px;
+    left:50%;
+    top:72px;
+    transform:translateX(-50%);
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 68%);
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+    align-items:center;
+    gap:36px;
+  }
+  .eyebrow{
+    margin:0 0 16px;
+    color:var(--muted);
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  .hero h1{
+    margin:0;
+    font-size:clamp(40px,4.1vw,56px);
+    line-height:1.06;
+    letter-spacing:-.05em;
+    font-weight:750;
+  }
+  .hero h1 .h-line{
+    display:block;
+    white-space:nowrap;
+  }
+  .hero h1 .soft{color:#86868b}
+  .hero-lead{
+    max-width:500px;
+    margin:22px 0 0;
+    color:var(--muted);
+    font-size:clamp(16px,1.55vw,19px);
+    line-height:1.65;
+    letter-spacing:-.01em;
+  }
+  .hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:11px;
+    margin-top:28px;
+  }
+  .hero-note{
+    margin:16px 0 0;
+    color:var(--faint);
+    font-size:12.5px;
+    letter-spacing:.01em;
+  }
+  .hero-kicker-row{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:16px;
+  }
+  .hero-kicker-row .eyebrow{margin:0}
+  .beta-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:24px;
+    padding:0 9px;
+    border-radius:999px;
+    background:rgba(0,0,0,.045);
+    border:1px solid rgba(0,0,0,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+    color:var(--ink-soft);
+    font-size:10.5px;
+    font-weight:650;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .beta-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#1d1d1f;
+    box-shadow:0 0 0 2px rgba(0,0,0,.08);
+    flex:0 0 auto;
+  }
+  .beta-tip{
+    margin:10px 0 0;
+    max-width:510px;
+    color:var(--muted);
+    font-size:11.5px;
+    line-height:1.65;
+  }
+  .beta-tip strong{color:var(--ink-soft);font-weight:650}
+  .hero-visual{
+    position:relative;
+    min-width:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:568px;
+  }
+  .hero-visual::before{
+    content:"";
+    position:absolute;
+    width:388px;
+    height:388px;
+    border-radius:50%;
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 0 0 42px rgba(255,255,255,.28),0 0 0 84px rgba(255,255,255,.16);
+    pointer-events:none;
+  }
+  .phone-shell{
+    position:relative;
+    width:min(294px,74vw);
+    padding:9px;
+    border-radius:46px;
+    background:linear-gradient(145deg,#ececef 0%,#a8a8ae 36%,#f6f6f8 60%,#8f8f96 100%);
+    box-shadow:0 28px 58px rgba(0,0,0,.17),0 2px 6px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .phone-shell::before{
+    content:"";
+    position:absolute;
+    top:16px;
+    left:-2px;
+    width:3px;
+    height:42px;
+    border-radius:3px;
+    background:#a0a0a6;
+  }
+  .phone-shell::after{
+    content:"";
+    position:absolute;
+    right:-2px;
+    top:96px;
+    width:3px;
+    height:66px;
+    border-radius:3px;
+    background:#a0a0a6;
+  }
+  .phone-screen{
+    position:relative;
+    overflow:hidden;
+    border-radius:38px;
+    background:#f3f3f1;
+    isolation:isolate;
+  }
+  .phone-screen::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .hero-phone-screen .phone-screen{aspect-ratio:9/16;}
+  .hero-phone-screen img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .hero-phone-screen img.is-hidden{display:none}
+  .home-mock{
+    display:none;
+    width:100%;
+    height:100%;
+    padding:28px 17px 16px;
+    flex-direction:column;
+    gap:11px;
+    background:linear-gradient(180deg,#f7f7f5 0%,#eeeeec 100%);
+  }
+  .home-mock.is-visible{display:flex}
+  .mock-status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--font-num);
+    font-size:9px;
+    font-weight:600;
+    color:#1d1d1f;
+    padding:0 3px;
+  }
+  .mock-search{
+    height:32px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.06);
+    display:flex;
+    align-items:center;
+    padding:0 12px;
+    color:#9a9a9e;
+    font-size:9.5px;
+  }
+  .mock-tiles{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+  }
+  .mock-tile{
+    aspect-ratio:1/1.04;
+    border-radius:17px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.055);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    font-size:10.5px;
+    font-weight:600;
+  }
+  .mock-tile svg{width:22px;height:22px}
+  .mock-wide{
+    height:44px;
+    border-radius:16px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.055);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    font-size:10.5px;
+    font-weight:600;
+  }
+  .mock-wide svg{width:16px;height:16px}
+  .mock-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:4px;
+    font-size:13px;
+    font-weight:700;
+  }
+  .mock-heading span:last-child{font-size:8.5px;color:#8b8b90;font-weight:400}
+  .mock-project{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:10px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.055);
+  }
+  .mock-project-thumb{
+    width:34px;
+    height:34px;
+    border-radius:9px;
+    background:linear-gradient(145deg,#343434,#0a0a0a);
+    flex:0 0 auto;
+  }
+  .mock-project strong{display:block;font-size:10.5px;font-weight:650}
+  .mock-project span{display:block;margin-top:2px;font-size:8.5px;color:#8b8b90}
+  .mock-dock{
+    margin-top:auto;
+    height:40px;
+    border-radius:999px;
+    background:rgba(255,255,255,.88);
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 6px 16px rgba(0,0,0,.06);
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    font-size:8px;
+    color:#8b8b90;
+  }
+  .mock-dock b{color:#1d1d1f;font-weight:650}
+  .hero-chip{
+    position:absolute;
+    z-index:3;
+    padding:10px 13px;
+    border-radius:16px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(0,0,0,.08);
+    -webkit-backdrop-filter:saturate(160%) blur(22px);
+    backdrop-filter:saturate(160%) blur(22px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 14px 32px rgba(0,0,0,.1);
+    color:#1d1d1f;
+    font-size:11.5px;
+    font-weight:600;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .hero-chip small{
+    display:block;
+    margin-bottom:2px;
+    color:#86868b;
+    font-size:9px;
+    font-weight:500;
+    letter-spacing:.02em;
+  }
+  .chip-left{left:1%;top:17%;animation:float 6.5s ease-in-out infinite}
+  .chip-right{right:0;bottom:18%;animation:float 6.5s ease-in-out -2.5s infinite}
+  @keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-7px)}
+  }
+  /* ===== 分段与排版 ===== */
+  .section{padding:112px 0}
+  .tone-gray{background:var(--bg-gray)}
+  .tone-white{background:var(--bg-white)}
+  .section-head{
+    max-width:760px;
+    margin:0 auto 56px;
+    text-align:center;
+  }
+  .section-head.left{
+    margin-left:0;
+    text-align:left;
+  }
+  .kicker{
+    margin:0 0 12px;
+    color:var(--faint);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  h2{
+    margin:0;
+    font-size:clamp(34px,4.8vw,54px);
+    line-height:1.08;
+    letter-spacing:-.045em;
+    font-weight:750;
+  }
+  .section-lead{
+    max-width:650px;
+    margin:18px auto 0;
+    color:var(--muted);
+    font-size:clamp(16px,1.55vw,19px);
+    line-height:1.62;
+    letter-spacing:-.01em;
+  }
+  .section-head.left .section-lead{margin-left:0}
+  /* ===== 特性 01 项目 ===== */
+  .feature-split{
+    display:grid;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    gap:56px;
+    align-items:center;
+  }
+  .feature-split.reverse{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+  .feature-copy .kicker{margin-bottom:12px}
+  .feature-copy h2{font-size:clamp(30px,3.8vw,44px)}
+  .feature-copy .copy-lead{
+    margin:16px 0 0;
+    color:var(--muted);
+    font-size:17px;
+    line-height:1.66;
+  }
+  .feature-list{
+    list-style:none;
+    padding:0;
+    margin:26px 0 0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .feature-list li{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.55;
+  }
+  .feature-list .check{
+    width:20px;
+    height:20px;
+    flex:0 0 auto;
+    margin-top:1px;
+    border-radius:50%;
+    border:1px solid rgba(0,0,0,.15);
+    display:grid;
+    place-items:center;
+    color:#1d1d1f;
+  }
+  .feature-list .check svg{width:12px;height:12px}
+  .feature-list strong{font-weight:650;color:var(--ink)}
+  .ui-card{
+    border-radius:var(--radius-lg);
+    background:var(--card-solid);
+    border:1px solid var(--line);
+    box-shadow:0 24px 58px rgba(0,0,0,.075),inset 0 1px 0 #fff;
+    padding:18px;
+  }
+  .ui-card-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:2px 4px 14px;
+    font-size:13px;
+    font-weight:650;
+  }
+  .ui-card-bar .month{
+    font-size:11px;
+    font-weight:500;
+    color:var(--muted);
+    padding:5px 9px;
+    border-radius:999px;
+    background:var(--bg-gray);
+  }
+  .project-card{
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:13px;
+    background:#fff;
+  }
+  .project-card+.project-card{margin-top:10px}
+  .project-top{display:flex;align-items:center;gap:11px}
+  .project-thumb{
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    background:linear-gradient(145deg,#333,#0a0a0a);
+    display:grid;
+    place-items:center;
+    color:rgba(255,255,255,.85);
+    font-size:8px;
+    line-height:1.25;
+    text-align:center;
+    flex:0 0 auto;
+  }
+  .project-meta{min-width:0;flex:1}
+  .project-meta strong{
+    display:block;
+    font-size:14px;
+    font-weight:650;
+    letter-spacing:-.01em;
+  }
+  .project-meta span{
+    display:block;
+    margin-top:3px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .stage-badge{
+    font-size:10.5px;
+    font-weight:600;
+    padding:5px 9px;
+    border-radius:999px;
+    background:#1d1d1f;
+    color:#fff;
+    white-space:nowrap;
+  }
+  .stage-badge.light{background:var(--bg-gray);color:var(--ink-soft)}
+  .stage-track{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:12px 4px 2px;
+    margin-top:11px;
+    border-top:1px solid var(--line);
+  }
+  .stage-track span{
+    font-size:10px;
+    color:var(--faint);
+    white-space:nowrap;
+  }
+  .stage-track span.done{color:var(--ink);font-weight:600}
+  .stage-track i{
+    flex:1;
+    height:1px;
+    background:rgba(0,0,0,.1);
+  }
+  .stage-track i.done{background:rgba(0,0,0,.45)}
+  .archive-note{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:12px;
+    padding:11px 14px;
+    border-radius:14px;
+    background:var(--bg-gray);
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .archive-note strong{color:var(--ink);font-weight:600}
+  /* ===== 特性 02 量尺标注 ===== */
+  .measure-card{
+    background:linear-gradient(160deg,#1e1e20 0%,#0b0b0c 100%);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:30px;
+    padding:16px;
+    box-shadow:0 28px 64px rgba(0,0,0,.18);
+  }
+  .measure-stage{
+    position:relative;
+    min-height:398px;
+    border-radius:20px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 22% 18%,rgba(255,255,255,.11),transparent 27%),
+      linear-gradient(145deg,#2a2a2d 0%,#171719 52%,#09090a 100%);
+    border:1px solid rgba(255,255,255,.09);
+    color:#fff;
+  }
+  .measure-stage::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .measure-top{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 15px 0;
+    font-size:10.5px;
+    color:rgba(255,255,255,.7);
+  }
+  .measure-top strong{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.92)}
+  .measure-tag{
+    padding:5px 8px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.07);
+    font-size:9.5px;
+  }
+  .cabinet-outline{
+    position:absolute;
+    left:50%;
+    top:52%;
+    width:58%;
+    height:52%;
+    transform:translate(-50%,-50%);
+    border:1px dashed rgba(255,255,255,.38);
+    border-radius:9px;
+  }
+  .cabinet-outline::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:1px;
+    background:rgba(255,255,255,.22);
+  }
+  .measure-line{
+    position:absolute;
+    left:50%;
+    top:67%;
+    width:44%;
+    height:1px;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,.88);
+  }
+  .measure-line::before,
+  .measure-line::after{
+    content:"";
+    position:absolute;
+    top:-5px;
+    width:1px;
+    height:11px;
+    background:rgba(255,255,255,.88);
+  }
+  .measure-line::before{left:0}
+  .measure-line::after{right:0}
+  .measure-value{
+    position:absolute;
+    left:50%;
+    top:60%;
+    transform:translateX(-50%);
+    background:#f5f5f7;
+    color:#111;
+    padding:6px 10px;
+    border-radius:8px;
+    font-family:var(--font-num);
+    font-size:12px;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(0,0,0,.28);
+    white-space:nowrap;
+  }
+  .measure-vertical{
+    position:absolute;
+    left:20%;
+    top:50%;
+    width:1px;
+    height:40%;
+    background:rgba(255,255,255,.6);
+  }
+  .measure-vertical::before,
+  .measure-vertical::after{
+    content:"";
+    position:absolute;
+    left:-4px;
+    width:9px;
+    height:1px;
+    background:rgba(255,255,255,.6);
+  }
+  .measure-vertical::before{top:0}
+  .measure-vertical::after{bottom:0}
+  .measure-vertical b{
+    position:absolute;
+    left:9px;
+    top:34%;
+    font-family:var(--font-num);
+    font-size:10.5px;
+    font-weight:600;
+    color:rgba(255,255,255,.84);
+    white-space:nowrap;
+  }
+  .snap-pill{
+    position:absolute;
+    right:13px;
+    top:52px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:6px 8px;
+    border-radius:8px;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    color:rgba(255,255,255,.88);
+    font-size:9.5px;
+  }
+  .snap-pill svg{width:11px;height:11px}
+  .quick-labels{
+    position:absolute;
+    left:13px;
+    bottom:56px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    max-width:64%;
+  }
+  .quick-labels span{
+    padding:5px 8px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    color:rgba(255,255,255,.82);
+    font-size:9.5px;
+    white-space:nowrap;
+  }
+  .measure-toolbar{
+    position:absolute;
+    left:13px;
+    right:13px;
+    bottom:13px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .measure-toolbar span{
+    padding:6px 9px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.07);
+    color:rgba(255,255,255,.78);
+    font-size:9.5px;
+  }
+  .measure-toolbar span.active{background:#f5f5f7;color:#111;border-color:#f5f5f7;font-weight:600}
+  /* ===== 特性 03 算价器 ===== */
+  .calc-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,.94fr);
+    gap:22px;
+    align-items:stretch;
+  }
+  .calc-form{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:24px;
+    box-shadow:0 20px 46px rgba(0,0,0,.055);
+  }
+  .calc-form h3{
+    margin:0 0 4px;
+    font-size:18px;
+    font-weight:650;
+    letter-spacing:-.02em;
+  }
+  .calc-sub{
+    margin:0 0 20px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+  }
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  .field-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+  .field.full{grid-column:1/-1}
+  .field label{
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .field input,
+  .field select{
+    width:100%;
+    height:44px;
+    border-radius:12px;
+    border:1px solid rgba(0,0,0,.13);
+    background:#fbfbfc;
+    padding:0 11px;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  .field select{
+    background-image:
+      linear-gradient(45deg,transparent 50%,#6e6e73 50%),
+      linear-gradient(135deg,#6e6e73 50%,transparent 50%);
+    background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;
+    background-size:5px 5px,5px 5px;
+    background-repeat:no-repeat;
+    padding-right:30px;
+  }
+  .field input:focus,
+  .field select:focus{
+    border-color:#1d1d1f;
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(0,0,0,.07);
+  }
+  .field-row-label{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:18px 0 10px;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .field-row-label span:last-child{color:var(--faint);font-weight:400}
+  .calc-result{
+    position:relative;
+    overflow:hidden;
+    border-radius:var(--radius-lg);
+    background:linear-gradient(155deg,#242426 0%,#101011 56%,#050505 100%);
+    color:#fff;
+    padding:26px;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 26px 56px rgba(0,0,0,.2);
+  }
+  .calc-result::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+    background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 30%,transparent 72%,rgba(255,255,255,.04));
+  }
+  .result-label{
+    position:relative;
+    margin:0;
+    color:rgba(255,255,255,.56);
+    font-size:12px;
+    letter-spacing:.04em;
+  }
+  .result-total{
+    position:relative;
+    margin:8px 0 2px;
+    font-family:var(--font-num);
+    font-size:clamp(42px,5vw,56px);
+    line-height:1.05;
+    font-weight:650;
+    letter-spacing:-.045em;
+    font-variant-numeric:tabular-nums;
+  }
+  .result-total small{font-size:.55em;font-weight:500;letter-spacing:0;margin-right:2px}
+  .result-area{
+    position:relative;
+    margin:0;
+    color:rgba(255,255,255,.54);
+    font-size:12px;
+  }
+  .result-area b{color:rgba(255,255,255,.84);font-weight:600}
+  .breakdown{
+    position:relative;
+    margin-top:22px;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.14);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .breakdown-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:12px;
+  }
+  .breakdown-row span{color:rgba(255,255,255,.56)}
+  .breakdown-row strong{
+    font-family:var(--font-num);
+    font-size:12.5px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .result-foot{
+    position:relative;
+    margin:18px 0 0;
+    padding-top:13px;
+    border-top:1px solid rgba(255,255,255,.14);
+    font-size:10.5px;
+    line-height:1.7;
+    color:rgba(255,255,255,.48);
+  }
+  /* ===== 特性 04 图库 & 静心堂 ===== */
+  .duo-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  .duo-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:26px;
+    box-shadow:0 18px 42px rgba(0,0,0,.05);
+    display:flex;
+    flex-direction:column;
+    min-height:410px;
+  }
+  .duo-card .kicker{margin-bottom:9px}
+  .duo-card h3{
+    margin:0;
+    font-size:26px;
+    line-height:1.2;
+    letter-spacing:-.03em;
+    font-weight:700;
+  }
+  .duo-card p{
+    margin:12px 0 0;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.7;
+  }
+  .gallery-grid{
+    margin-top:auto;
+    padding-top:22px;
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:9px;
+  }
+  .gallery-tile{
+    position:relative;
+    overflow:hidden;
+    border-radius:15px;
+    border:1px solid var(--line);
+    background:linear-gradient(150deg,#f4f4f6,#e8e8eb);
+    min-height:82px;
+    display:grid;
+    place-items:center;
+    color:#4a4a4f;
+    font-size:10px;
+    font-weight:500;
+  }
+  .gallery-tile.tall{grid-row:span 2;min-height:173px}
+  .gallery-tile svg{width:48px;height:48px;opacity:.7}
+  .gallery-tile em{
+    position:absolute;
+    left:9px;
+    bottom:8px;
+    font-style:normal;
+    font-size:9.5px;
+    color:#3a3a3c;
+    background:rgba(255,255,255,.7);
+    border:1px solid rgba(0,0,0,.06);
+    padding:3px 6px;
+    border-radius:6px;
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+  .zen-box{
+    margin-top:auto;
+    padding-top:20px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+  .zen-art{
+    width:132px;
+    height:146px;
+    flex:0 0 auto;
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:linear-gradient(160deg,#f6f6f8,#ededf0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .zen-art svg{width:92px;height:104px}
+  .zen-controls{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .zen-tap{
+    min-height:40px;
+    padding:0 16px;
+    border-radius:999px;
+    border:1px solid rgba(0,0,0,.15);
+    background:#1d1d1f;
+    color:#fff;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .2s,background .2s;
+  }
+  .zen-tap:hover{background:#000;transform:translateY(-1px)}
+  .zen-count{
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+  .zen-count b{color:var(--ink);font-family:var(--font-num);font-size:13px}
+  /* ===== 交互预览 ===== */
+  .preview-tabs{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:4px;
+    margin:0 auto 34px;
+    border-radius:999px;
+    background:var(--bg-gray);
+    border:1px solid var(--line);
+  }
+  .preview-wrap{display:flex;justify-content:center;margin-bottom:26px}
+  .preview-tab{
+    border:0;
+    background:transparent;
+    padding:9px 17px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+    transition:background .25s,color .25s,box-shadow .25s;
+    white-space:nowrap;
+  }
+  .preview-tab[aria-selected="true"]{
+    background:#fff;
+    color:#1d1d1f;
+    box-shadow:0 4px 14px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+  }
+  .preview-stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .preview-phone-wrap{
+    position:relative;
+    width:min(292px,78vw);
+  }
+  .preview-phone-wrap::before{
+    content:"";
+    position:absolute;
+    inset:26px -44px;
+    border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.065),transparent 68%);
+    filter:blur(8px);
+    z-index:-1;
+  }
+  .preview-phone{
+    padding:9px;
+    border-radius:46px;
+    background:linear-gradient(145deg,#ededf0 0%,#a6a6ac 38%,#f7f7f9 62%,#8a8a91 100%);
+    box-shadow:0 26px 54px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .preview-screen{
+    position:relative;
+    aspect-ratio:9/17.2;
+    border-radius:38px;
+    overflow:hidden;
+    background:#f5f5f7;
+    isolation:isolate;
+  }
+  .screen-panel{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(8px) scale(.992);
+    transition:opacity .35s ease,transform .35s ease,visibility .35s;
+    display:flex;
+    flex-direction:column;
+    padding:28px 15px 14px;
+    background:linear-gradient(180deg,#f7f7f5,#efefed);
+  }
+  .screen-panel.is-active{
+    opacity:1;
+    visibility:visible;
+    transform:none;
+  }
+  .shot-probe{
+    position:absolute;
+    inset:0;
+    z-index:5;
+    background-size:cover;
+    background-position:center top;
+    background-repeat:no-repeat;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s;
+  }
+  .shot-probe.is-ready{opacity:1;pointer-events:auto}
+  .panel-status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--font-num);
+    font-size:9px;
+    font-weight:600;
+    margin-bottom:12px;
+    color:#1d1d1f;
+  }
+  .panel-title{
+    font-size:17px;
+    font-weight:750;
+    letter-spacing:-.025em;
+    margin:0 0 3px;
+  }
+  .panel-sub{
+    margin:0 0 12px;
+    font-size:10px;
+    color:var(--muted);
+  }
+  /* 手机内：量尺标注 */
+  .mini-measure{
+    flex:1;
+    border-radius:17px;
+    overflow:hidden;
+    position:relative;
+    background:linear-gradient(155deg,#232326,#0b0b0d);
+    border:1px solid rgba(0,0,0,.08);
+    color:#fff;
+  }
+  .mini-measure::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  .mini-measure .mm-cap{
+    position:relative;
+    z-index:1;
+    padding:12px 12px 0;
+    font-size:10.5px;
+    font-weight:650;
+  }
+  .mini-measure .mm-cap small{
+    display:block;
+    margin-top:2px;
+    font-weight:400;
+    color:rgba(255,255,255,.48);
+    font-size:8.5px;
+  }
+  .mini-box{
+    position:absolute;
+    left:50%;
+    top:52%;
+    width:62%;
+    height:47%;
+    transform:translate(-50%,-50%);
+    border:1px dashed rgba(255,255,255,.35);
+    border-radius:8px;
+  }
+  .mini-line{
+    position:absolute;
+    left:50%;
+    top:66%;
+    width:46%;
+    height:1px;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,.86);
+  }
+  .mini-line::before,
+  .mini-line::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:rgba(255,255,255,.86)}
+  .mini-line::before{left:0}
+  .mini-line::after{right:0}
+  .mini-val{
+    position:absolute;
+    left:50%;
+    top:59%;
+    transform:translateX(-50%);
+    padding:4px 7px;
+    border-radius:6px;
+    background:#f5f5f7;
+    color:#111;
+    font-family:var(--font-num);
+    font-size:9.5px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .mini-measure-tags{
+    position:absolute;
+    left:10px;
+    bottom:10px;
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+  }
+  .mini-measure-tags span{
+    padding:4px 6px;
+    border-radius:6px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.08);
+    color:rgba(255,255,255,.75);
+    font-size:8px;
+  }
+  .mini-measure-tags span.on{background:#f5f5f7;color:#111;border-color:#f5f5f7}
+  /* 手机内：算价台 */
+  .mini-price{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .mini-result{
+    border-radius:18px;
+    background:linear-gradient(155deg,#28282b,#0e0e10);
+    color:#fff;
+    padding:16px;
+    box-shadow:0 10px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .mini-result small{display:block;color:rgba(255,255,255,.52);font-size:8.5px;letter-spacing:.03em}
+  .mini-result strong{
+    display:block;
+    margin:4px 0 2px;
+    font-family:var(--font-num);
+    font-size:30px;
+    line-height:1.05;
+    letter-spacing:-.04em;
+    font-weight:650;
+    font-variant-numeric:tabular-nums;
+  }
+  .mini-result span{font-size:8.5px;color:rgba(255,255,255,.5)}
+  .mini-price-list{
+    flex:1;
+    border-radius:16px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.07);
+    padding:11px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .mini-price-row{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    font-size:9.5px;
+  }
+  .mini-price-row span{color:#86868b}
+  .mini-price-row b{font-weight:600;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+  .mini-price-row+ .mini-price-row{padding-top:9px;border-top:1px solid rgba(0,0,0,.065)}
+  .mini-chip-row{display:flex;gap:5px;flex-wrap:wrap}
+  .mini-chip-row span{
+    padding:4px 7px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.08);
+    font-size:8px;
+    color:#6e6e73;
+  }
+  /* 手机内：资料库 */
+  .mini-lib{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .mini-folder-row{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    margin-bottom:2px;
+  }
+  .mini-folder-row span{
+    padding:4px 8px;
+    border-radius:999px;
+    border:1px solid rgba(0,0,0,.08);
+    background:#fff;
+    font-size:8.5px;
+    color:#6e6e73;
+  }
+  .mini-folder-row span.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+  .mini-file{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px;
+    border-radius:12px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.065);
+  }
+  .mini-file-icon{
+    width:32px;
+    height:32px;
+    border-radius:9px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.06);
+    display:grid;
+    place-items:center;
+    font-size:7px;
+    font-weight:700;
+    color:#3a3a3c;
+    flex:0 0 auto;
+  }
+  .mini-file strong{display:block;font-size:9.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .mini-file span{display:block;font-size:8px;color:#86868b;margin-top:2px}
+  .mini-file-meta{margin-left:auto;font-size:8px;color:#86868b;white-space:nowrap}
+  .mini-lib-note{
+    margin-top:auto;
+    padding:10px;
+    border-radius:12px;
+    background:#fff;
+    border:1px dashed rgba(0,0,0,.15);
+    color:var(--muted);
+    font-size:8.5px;
+    line-height:1.5;
+    text-align:center;
+  }
+  .preview-caption{
+    margin:20px 0 0;
+    font-size:12px;
+    color:var(--faint);
+    text-align:center;
+    line-height:1.7;
+  }
+  .preview-caption code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:11px;
+    color:var(--muted);
+    background:var(--bg-gray);
+    border:1px solid var(--line);
+    padding:1px 5px;
+    border-radius:5px;
+  }
+  /* ===== 下载区 ===== */
+  .download-panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    padding:clamp(24px,3.5vw,42px);
+    box-shadow:0 24px 58px rgba(0,0,0,.065),inset 0 1px 0 #fff;
+    display:grid;
+    grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+    gap:36px;
+    align-items:start;
+  }
+  .download-copy h2{
+    font-size:clamp(30px,3.7vw,44px);
+  }
+  .download-copy .copy-lead{
+    margin:15px 0 0;
+    color:var(--muted);
+    font-size:15.5px;
+    line-height:1.68;
+  }
+  .download-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:24px;
+  }
+  .download-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 16px;
+    margin-top:14px;
+    font-size:12px;
+  }
+  .download-links a{
+    color:var(--muted);
+    text-decoration:none;
+    border-bottom:1px solid rgba(0,0,0,.18);
+    padding-bottom:1px;
+    transition:color .2s,border-color .2s;
+  }
+  .download-links a:hover{color:var(--ink);border-color:var(--ink)}
+  .version-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+    margin-top:22px;
+  }
+  .version-cell{
+    padding:13px 14px;
+    border-radius:15px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.045);
+    min-width:0;
+  }
+  .version-cell span{
+    display:block;
+    color:var(--faint);
+    font-size:10.5px;
+    margin-bottom:4px;
+  }
+  .version-cell strong{
+    display:block;
+    font-family:var(--font-num);
+    font-size:15px;
+    font-weight:650;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .version-cell strong.small{font-size:11.5px;line-height:1.5;white-space:normal}
+  .feed-status{
+    margin:12px 0 0;
+    font-size:11px;
+    color:var(--faint);
+    line-height:1.6;
+  }
+  .install-box{
+    border-radius:22px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.045);
+    padding:22px;
+  }
+  .install-box h3{
+    margin:0 0 16px;
+    font-size:16px;
+    font-weight:650;
+    letter-spacing:-.01em;
+  }
+  .install-steps{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    counter-reset:step;
+  }
+  .install-steps li{
+    position:relative;
+    padding-left:34px;
+    counter-increment:step;
+    font-size:12.5px;
+    line-height:1.65;
+    color:var(--muted);
+  }
+  .install-steps li::before{
+    content:counter(step);
+    position:absolute;
+    left:0;
+    top:0;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:#1d1d1f;
+    color:#fff;
+    font-family:var(--font-num);
+    font-size:10.5px;
+    font-weight:600;
+    display:grid;
+    place-items:center;
+  }
+  .install-steps strong{display:block;color:var(--ink);font-weight:650;margin-bottom:1px}
+  .install-steps code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:11px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.08);
+    padding:1px 5px;
+    border-radius:5px;
+    color:var(--ink-soft);
+  }
+  .wechat-tip{
+    display:none;
+    align-items:flex-start;
+    gap:9px;
+    margin-top:16px;
+    padding:12px 13px;
+    border-radius:13px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.12);
+    color:var(--ink-soft);
+    font-size:11.5px;
+    line-height:1.6;
+  }
+  .wechat-tip.is-visible{display:flex}
+  .wechat-tip svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px}
+  .btn-meta{
+    display:inline-flex;
+    align-items:center;
+    height:20px;
+    padding:0 7px;
+    margin-left:2px;
+    border-radius:999px;
+    background:rgba(255,255,255,.16);
+    color:rgba(255,255,255,.92);
+    font-family:var(--font-num);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0;
+    white-space:nowrap;
+  }
+  .btn-ghost .btn-meta{background:rgba(0,0,0,.06);color:var(--ink-soft)}
+  /* ===== 下载源切换 ===== */
+  .source-switch{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    padding:3px;
+    margin-top:18px;
+    border-radius:999px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.07);
+  }
+  .source-label{
+    padding:0 8px 0 10px;
+    color:var(--faint);
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .source-option{
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    padding:7px 11px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .22s,color .22s,box-shadow .22s;
+    white-space:nowrap;
+  }
+  .source-option:hover{color:var(--ink)}
+  .source-option.is-active{
+    background:#fff;
+    color:#1d1d1f;
+    box-shadow:0 3px 10px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+  }
+  .source-status{
+    margin:7px 0 0;
+    color:var(--faint);
+    font-size:10.5px;
+    line-height:1.5;
+  }
+  .file-protocol-tip{
+    margin:8px 0 0;
+    padding:8px 11px;
+    border-radius:10px;
+    background:rgba(0,0,0,.035);
+    border:1px dashed rgba(0,0,0,.14);
+    color:var(--muted);
+    font-size:10.5px;
+    line-height:1.55;
+  }
+  .file-protocol-tip[hidden]{display:none}
+  .download-copy .beta-tip{
+    margin-top:9px;
+    max-width:560px;
+  }
+  .download-kicker-row{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:12px;
+  }
+  .download-kicker-row .kicker{margin:0}
+  /* ===== 内测反馈卡片 ===== */
+  .feedback-card{
+    margin-top:18px;
+    padding:24px 26px;
+    border-radius:26px;
+    background:rgba(255,255,255,.8);
+    border:1px solid var(--line);
+    box-shadow:0 16px 40px rgba(0,0,0,.045),inset 0 1px 0 #fff;
+    -webkit-backdrop-filter:saturate(170%) blur(20px);
+    backdrop-filter:saturate(170%) blur(20px);
+    display:grid;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:24px;
+    align-items:center;
+  }
+  .feedback-kicker-row{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:9px;
+  }
+  .feedback-kicker-row .kicker{margin:0}
+  .feedback-copy h3{
+    margin:0;
+    font-size:22px;
+    line-height:1.2;
+    letter-spacing:-.03em;
+    font-weight:700;
+  }
+  .feedback-lead{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.65;
+  }
+  .feedback-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+  }
+  .feedback-actions .btn{
+    min-height:42px;
+    padding:0 16px;
+    font-size:12.5px;
+  }
+  .feedback-actions .btn svg{width:15px;height:15px;flex:0 0 auto}
+  .feedback-copy-btn.is-copied{background:#2c2c2e}
+  .feedback-copy-status{
+    min-height:17px;
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:10.5px;
+    line-height:1.55;
+  }
+  .feedback-hint{
+    margin:8px 0 0;
+    color:var(--faint);
+    font-size:11px;
+    line-height:1.65;
+  }
+  .verify-hint{
+    margin:11px 0 0;
+    padding:10px 12px;
+    border-radius:12px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.05);
+    color:var(--muted);
+    font-size:10.5px;
+    line-height:1.65;
+  }
+  /* ===== 顶部内置浏览器引导条 ===== */
+  .inapp-banner{
+    display:none;
+    position:fixed;
+    top:76px;
+    left:0;
+    right:0;
+    z-index:79;
+    padding:0 16px;
+    pointer-events:none;
+  }
+  .inapp-banner.is-visible{display:block}
+  .inapp-inner{
+    pointer-events:auto;
+    max-width:1080px;
+    margin:0 auto;
+    padding:9px 11px 9px 13px;
+    border-radius:18px;
+    background:rgba(29,29,31,.94);
+    border:1px solid rgba(255,255,255,.16);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 38px rgba(0,0,0,.24);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    backdrop-filter:blur(22px) saturate(150%);
+  }
+  .inapp-badge{
+    flex:0 0 auto;
+    padding:4px 8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.14);
+    color:rgba(255,255,255,.9);
+    font-size:10px;
+    font-weight:650;
+    white-space:nowrap;
+  }
+  .inapp-text{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    line-height:1.5;
+    color:rgba(255,255,255,.9);
+  }
+  .inapp-btn{
+    flex:0 0 auto;
+    border:0;
+    border-radius:999px;
+    background:#fff;
+    color:#111;
+    padding:6px 10px;
+    font-size:11px;
+    font-weight:650;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  body.has-inapp-banner .hero{padding-top:178px}
+  /* ===== 下载指引弹窗 ===== */
+  .guide-modal{
+    position:fixed;
+    inset:0;
+    z-index:130;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .25s ease,visibility .25s;
+  }
+  .guide-modal.is-open{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .guide-backdrop{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.42);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+  .guide-dialog{
+    position:relative;
+    width:min(560px,100%);
+    max-height:calc(100vh - 36px);
+    overflow:auto;
+    border-radius:28px;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.09);
+    padding:28px;
+    box-shadow:0 30px 80px rgba(0,0,0,.26);
+    transform:translateY(12px) scale(.985);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .guide-modal.is-open .guide-dialog{transform:none}
+  .guide-close{
+    position:absolute;
+    right:15px;
+    top:15px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--bg-gray);
+    color:var(--ink);
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    transition:background .2s,border-color .2s;
+  }
+  .guide-close:hover{background:#ececef;border-color:var(--line-strong)}
+  .guide-close svg{width:15px;height:15px}
+  .guide-dialog .kicker{margin-bottom:9px}
+  .guide-dialog h3{
+    margin:0;
+    padding-right:38px;
+    font-size:25px;
+    line-height:1.2;
+    letter-spacing:-.03em;
+    font-weight:750;
+  }
+  .guide-lead{
+    margin:10px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+  }
+  .guide-steps{
+    list-style:none;
+    padding:0;
+    margin:20px 0 0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    counter-reset:guide-step;
+  }
+  .guide-steps li{
+    position:relative;
+    padding-left:33px;
+    counter-increment:guide-step;
+  }
+  .guide-steps li::before{
+    content:counter(guide-step);
+    position:absolute;
+    left:0;
+    top:1px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:#1d1d1f;
+    color:#fff;
+    font-family:var(--font-num);
+    font-size:10.5px;
+    font-weight:650;
+    display:grid;
+    place-items:center;
+  }
+  .guide-steps strong{
+    display:block;
+    font-size:13px;
+    font-weight:650;
+    color:var(--ink);
+    margin-bottom:2px;
+  }
+  .guide-steps span{
+    display:block;
+    font-size:12px;
+    line-height:1.65;
+    color:var(--muted);
+  }
+  .guide-steps code,
+  .guide-steps b{
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:11px;
+    background:var(--bg-gray);
+    border:1px solid rgba(0,0,0,.07);
+    border-radius:5px;
+    padding:1px 5px;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .guide-current{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:20px;
+    padding:11px 13px;
+    border-radius:13px;
+    background:var(--bg-gray);
+    font-size:11px;
+    color:var(--muted);
+  }
+  .guide-current strong{color:var(--ink);font-weight:650;text-align:right}
+  .guide-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:20px;
+  }
+  .guide-actions .btn{min-height:44px;padding:0 18px;font-size:13px}
+  .footer-link-btn{
+    border:0;
+    background:transparent;
+    padding:0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.65;
+    cursor:pointer;
+    text-align:left;
+    transition:color .2s;
+  }
+  .footer-link-btn:hover{color:var(--ink)}
+  body.modal-open{overflow:hidden}
+  @media (max-width:600px){
+    .inapp-banner{top:64px;padding:0 10px}
+    .inapp-inner{padding:8px 9px;border-radius:15px;gap:8px}
+    .inapp-badge{display:none}
+    .inapp-text{font-size:11.5px;line-height:1.45}
+    .inapp-btn{padding:6px 9px;font-size:10.5px}
+    body.has-inapp-banner .hero{padding-top:170px}
+    .btn-meta{height:19px;font-size:10px;padding:0 6px}
+    .source-switch{margin-top:15px;max-width:100%}
+    .source-label{padding:0 5px 0 8px;font-size:10.5px}
+    .source-option{padding:7px 9px;font-size:11px}
+    .guide-dialog{padding:22px 18px;border-radius:24px}
+    .guide-dialog h3{font-size:22px}
+    .guide-actions .btn{flex:1 1 auto}
+  }
+  /* ===== 页脚 ===== */
+  .site-footer{
+    background:var(--bg-white);
+    padding:64px 0 44px;
+    border-top:1px solid var(--line);
+  }
+  .footer-top{
+    display:grid;
+    grid-template-columns:1.25fr .75fr .85fr;
+    gap:40px;
+    padding-bottom:38px;
+  }
+  .footer-brand{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+  }
+  .footer-brand img{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    box-shadow:0 0 0 1px var(--line);
+    flex:0 0 auto;
+  }
+  .footer-brand strong{
+    display:block;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+  .footer-brand p{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.65;
+    max-width:300px;
+  }
+  .footer-col h4{
+    margin:1px 0 12px;
+    font-size:11.5px;
+    font-weight:650;
+    letter-spacing:.06em;
+    color:var(--faint);
+    text-transform:uppercase;
+  }
+  .footer-col ul{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .footer-col a,
+  .footer-col p{
+    margin:0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.65;
+    text-decoration:none;
+    transition:color .2s;
+  }
+  .footer-col a:hover{color:var(--ink)}
+  .footer-legal{
+    border-top:1px solid var(--line);
+    padding-top:22px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    color:var(--faint);
+    font-size:11px;
+    line-height:1.7;
+  }
+  .footer-legal p{margin:0}
+  .footer-legal strong{color:var(--muted);font-weight:600}
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    color:var(--faint);
+    font-size:10.5px;
+  }
+  /* ===== 进场动画 ===== */
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .reveal.is-visible{opacity:1;transform:none}
+  .delay-1{transition-delay:.08s}
+  .delay-2{transition-delay:.16s}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+    .reveal{opacity:1;transform:none}
+  }
+  /* ===== 移动端优先适配 ===== */
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:32px}
+    .hero{padding:112px 0 58px}
+    .hero-copy{text-align:left;max-width:680px}
+    .hero h1{font-size:clamp(42px,6.2vw,62px)}
+    .hero-visual{min-height:520px}
+    .feature-split,
+    .feature-split.reverse{grid-template-columns:1fr;gap:32px}
+    .feature-split.reverse .measure-card{order:2}
+    .feature-split.reverse .feature-copy{order:1}
+    .calc-layout{grid-template-columns:1fr}
+    .duo-grid{grid-template-columns:1fr}
+    .download-panel{grid-template-columns:1fr;gap:28px}
+    .feedback-card{grid-template-columns:1fr;gap:16px}
+    .footer-top{grid-template-columns:1fr 1fr;gap:28px}
+    .footer-brand{grid-column:1/-1}
+    .section{padding:88px 0}
+  }
+  @media (max-width:820px){
+    .nav-links{display:none}
+    .nav-cta{margin-left:auto}
+  }
+  @media (max-width:600px){
+    .topbar{padding:8px 10px 0}
+    .nav-glass{height:52px;padding:0 7px 0 12px;gap:8px}
+    .brand img{width:26px;height:26px;border-radius:8px}
+    .brand span{font-size:17px}
+    .nav-cta{height:34px;padding:0 12px;font-size:12px}
+    .container{padding:0 18px}
+    .hero{padding:98px 0 46px}
+    .hero-grid{gap:26px}
+    .eyebrow{font-size:12.5px;margin-bottom:12px}
+    .hero-kicker-row{margin-bottom:12px;gap:7px}
+    .hero-kicker-row .eyebrow{margin:0}
+    .beta-badge{height:22px;padding:0 8px;font-size:10px}
+    .feedback-card{padding:20px 18px;border-radius:22px}
+    .feedback-copy h3{font-size:20px}
+    .feedback-actions .btn{flex:1 1 auto}
+    .hero h1{font-size:clamp(34px,9.2vw,44px);letter-spacing:-.055em}
+    .hero-lead{font-size:15.5px;margin-top:16px}
+    .hero-actions{margin-top:22px;gap:9px}
+    .btn{min-height:46px;padding:0 18px;font-size:14px}
+    .btn-small{min-height:40px;padding:0 14px;font-size:13px}
+    .hero-visual{min-height:440px}
+    .phone-shell{width:min(250px,67vw);padding:7px;border-radius:40px}
+    .phone-shell .phone-screen{border-radius:34px}
+    .hero-visual::before{width:300px;height:300px}
+    .hero-chip{padding:8px 10px;border-radius:13px;font-size:10px}
+    .chip-left{left:0;top:13%}
+    .chip-right{right:0;bottom:14%}
+    .section{padding:72px 0}
+    .section-head{margin-bottom:34px}
+    .section-lead{font-size:15.5px;margin-top:12px}
+    .feature-copy .copy-lead{font-size:15px}
+    .feature-list{margin-top:20px;gap:12px}
+    .feature-list li{font-size:13px}
+    .ui-card{padding:14px;border-radius:22px}
+    .project-meta strong{font-size:13px}
+    .measure-stage{min-height:350px}
+    .measure-card{padding:12px;border-radius:24px}
+    .calc-form{padding:18px;border-radius:22px}
+    .field-grid{gap:9px}
+    .field input,.field select{height:42px;font-size:13px;padding-left:9px}
+    .field label{font-size:10.5px}
+    .calc-result{padding:21px;border-radius:22px}
+    .duo-card{padding:21px;border-radius:22px;min-height:auto}
+    .duo-card h3{font-size:23px}
+    .zen-box{flex-direction:column;align-items:flex-start;gap:14px}
+    .preview-wrap{width:100%;overflow-x:auto;justify-content:flex-start;padding:0 18px 4px;margin-left:-18px;margin-right:-18px;scrollbar-width:none}
+    .preview-wrap::-webkit-scrollbar{display:none}
+    .preview-tabs{margin-bottom:24px}
+    .preview-tab{padding:8px 14px;font-size:12px}
+    .preview-phone-wrap{width:min(262px,72vw)}
+    .download-panel{padding:21px;border-radius:26px}
+    .version-grid{grid-template-columns:1fr 1fr}
+    .install-box{padding:18px}
+    .footer-top{grid-template-columns:1fr;gap:24px;padding-bottom:28px}
+    .site-footer{padding:48px 0 24px}
+    .dock a{width:60px;height:46px}
+    .dock{gap:1px;padding:5px}
+    .dock a svg{width:16px;height:16px}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ===== 顶部液态玻璃导航 ===== -->
+<header class="topbar">
+  <nav class="nav-glass" id="topNav" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="柜佬首页">
+      <img src="assets/icon.png" alt="" onerror="this.style.display='none'">
+      <span>柜佬</span>
+    </a>
+    <div class="nav-links">
+      <a href="#projects">项目</a>
+      <a href="#measure">量尺</a>
+      <a href="#pricing">算价</a>
+      <a href="#preview">预览</a>
+      <a href="#download">下载</a>
+    </div>
+    <a class="nav-cta" data-apk-link href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">下载 APK</a>
+  </nav>
+</header>
+
+<!-- ===== 内置浏览器下载引导条（MicroMessenger / QQ / Weibo 自动显示） ===== -->
+<div class="inapp-banner" id="inappBanner" role="alert" aria-live="assertive">
+  <div class="inapp-inner">
+    <span class="inapp-badge">浏览器提示</span>
+    <span class="inapp-text">检测到微信内置浏览器，APK 下载可能受限 — 请点右上角「···」选择「在浏览器中打开」</span>
+    <button class="inapp-btn" type="button" data-guide-open>查看指引</button>
+  </div>
+</div>
+
+<main id="main">
+  <!-- ===== 首屏 ===== -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <div class="hero-kicker-row">
+          <p class="eyebrow">柜佬 · 全屋定制设计师工作台</p>
+          <span class="beta-badge"><span class="beta-dot" aria-hidden="true"></span>内测版 · Beta</span>
+        </div>
+        <h1><span class="h-line">量尺、算价、资料，</span><span class="h-line soft">一台手机收好。</span></h1>
+        <p class="hero-lead">面向全屋定制设计师的现场量尺、报价与资料工作台。拍照即标注，项目按年月归档，投影面积当场估算，离线也能用。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" data-apk-link href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
+            <span data-download-label>前往蓝奏云下载 APK</span><span class="btn-meta" data-download-meta>v1.5.41</span>
+          </a>
+          <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
+        </div>
+        <p class="hero-note">Android 7.0+ · 黑白液态玻璃 · 本地优先 · 蓝奏云 / GitHub 双通道下载</p>
+        <p class="beta-tip"><strong>设计师内测构建</strong>：建议重要量尺与报价数据及时导出备份，请以最新安装包为准。</p>
+      </div>
+
+      <div class="hero-visual reveal delay-1">
+        <div class="hero-chip chip-left"><small>当前尺寸</small>3200 mm</div>
+        <div class="hero-chip chip-right"><small>自动检查更新</small>构建号 <span data-version-code>65</span></div>
+        <div class="phone-shell hero-phone-screen">
+          <div class="phone-screen">
+            <img src="assets/app-home.png" alt="柜佬工作台首页：拍照标注、照片标注与最近项目" onerror="this.classList.add('is-hidden');this.nextElementSibling.classList.add('is-visible');">
+            <div class="home-mock" aria-hidden="true">
+              <div class="mock-status"><span>00:08</span><span>3G ▮▮▮</span></div>
+              <div class="mock-search">搜索项目 / 空间 / 尺寸</div>
+              <div class="mock-tiles">
+                <div class="mock-tile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2h7L17 8.5h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+                  拍照标注
+                </div>
+                <div class="mock-tile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m8 14 2.7-2.7 2.2 2.2 2.1-2.1L18 14"/></svg>
+                  照片标注
+                </div>
+              </div>
+              <div class="mock-wide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+                项目照片
+              </div>
+              <div class="mock-heading"><span>最近拍过</span><span>查看全部 ›</span></div>
+              <div class="mock-project">
+                <div class="mock-project-thumb"></div>
+                <div><strong>梅溪湖 · 周先生雅居</strong><span>主卧衣柜 · 初尺 · 3200mm</span></div>
+              </div>
+              <div class="mock-project">
+                <div class="mock-project-thumb"></div>
+                <div><strong>建发养云 · 李女士新居</strong><span>入户玄关 · 初尺 · 1800mm</span></div>
+              </div>
+              <div class="mock-dock"><span>项目</span><b>量尺</b><span>静心</span><span>设置</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 01 项目阶段追踪 ===== -->
+  <section class="section tone-white" id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">01 · 项目阶段</p>
+        <h2>每个项目，<br>都按它的节奏往前走。</h2>
+        <p class="section-lead">初尺、复尺、下单、完工，节点清楚；项目按年月自动归档，打开就知道今天该跟进谁。</p>
+      </div>
+
+      <div class="feature-split">
+        <div class="feature-copy reveal">
+          <p class="kicker">PROJECT TIMELINE</p>
+          <h2>改一个阶段，<br>整张卡片同步。</h2>
+          <p class="copy-lead">从第一次上门到工厂下单，每个项目都有一条自己的进度线。阶段、尺寸与最新照片自动更新到卡片上，不用另外记表。</p>
+          <ul class="feature-list">
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>四段进度：</strong>初尺、复尺、下单、完工，一眼看清项目停在哪一步。</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>按年月自动归档：</strong>新项目自动进当月分组，翻旧项目不用从头找。</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>照片与资料跟着项目走：</strong>换手机导入备份，项目、照片、标注和尺寸备注一起恢复。</span></li>
+          </ul>
+        </div>
+
+        <div class="ui-card reveal delay-1" aria-label="项目列表界面示意">
+          <div class="ui-card-bar">
+            <span>项目</span>
+            <span class="month">2026年12月 · 2 个项目</span>
+          </div>
+          <div class="project-card">
+            <div class="project-top">
+              <div class="project-thumb">主卧<br>衣柜</div>
+              <div class="project-meta">
+                <strong>梅溪湖 · 周先生雅居</strong>
+                <span>主卧衣柜 · 当前尺寸 3200mm</span>
+              </div>
+              <span class="stage-badge">初尺</span>
+            </div>
+            <div class="stage-track">
+              <span class="done">初尺</span><i class="done"></i>
+              <span>复尺</span><i></i>
+              <span>下单</span><i></i>
+              <span>完工</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <div class="project-top">
+              <div class="project-thumb">入户<br>玄关</div>
+              <div class="project-meta">
+                <strong>建发养云 · 李女士新居</strong>
+                <span>入户玄关 · 当前尺寸 1800mm</span>
+              </div>
+              <span class="stage-badge light">复尺</span>
+            </div>
+            <div class="stage-track">
+              <span class="done">初尺</span><i class="done"></i>
+              <span class="done">复尺</span><i class="done"></i>
+              <span>下单</span><i></i>
+              <span>完工</span>
+            </div>
+          </div>
+          <div class="archive-note">
+            <span>按年月归档 · <strong>2026年12月</strong></span>
+            <span>全部项目 2 ›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 02 触觉量尺照片标注 ===== -->
+  <section class="section tone-gray" id="measure">
+    <div class="container">
+      <div class="feature-split reverse">
+        <div class="measure-card reveal" aria-label="照片尺寸标注界面示意">
+          <div class="measure-stage">
+            <div class="measure-top">
+              <strong>主卧衣柜 · 初尺</strong>
+              <span class="measure-tag">2026-12-20</span>
+            </div>
+            <span class="snap-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9V5h4M19 15v4h-4M4 4l6 6M20 20l-6-6"/></svg>
+              已吸附 · 水平
+            </span>
+            <div class="cabinet-outline" aria-hidden="true"></div>
+            <div class="measure-line" aria-hidden="true"></div>
+            <div class="measure-value">3200 mm</div>
+            <div class="measure-vertical" aria-hidden="true"><b>2240 mm</b></div>
+            <div class="quick-labels" aria-hidden="true">
+              <span>柜体深度</span>
+              <span>门板宽度</span>
+              <span>见光板</span>
+            </div>
+            <div class="measure-toolbar" aria-hidden="true">
+              <span class="active">尺寸</span>
+              <span>文字</span>
+              <span>样式</span>
+              <span>备注</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-copy reveal delay-1">
+          <p class="kicker">02 · 触觉量尺照片标注</p>
+          <h2>拍下去，<br>尺寸就留在照片上。</h2>
+          <p class="copy-lead">现场不用先掏本子。打开拍照标注，拖线就能标尺寸；靠近水平或垂直方向自动吸附，到位时手机轻震一下，眼睛不用一直盯着屏幕。</p>
+          <ul class="feature-list">
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>横竖向吸附 + 震动反馈：</strong>拉线更稳，吸附到位手上有数。</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>快捷标签：</strong>柜体深度、门板宽度、见光板等常用标签一键补上。</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span><span><strong>图纸 / PDF 资料库：</strong>DXF、DWG、PDF 直接挂进项目，现场也能随时翻。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03 投影面积算价器 ===== -->
+  <section class="section tone-white" id="pricing">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">03 · 投影面积算价器</p>
+        <h2>面积一输，<br>价格当场心里有数。</h2>
+        <p class="section-lead">把板材、加工、设计、安装和五金拆开算，跟客户沟通时不再凭感觉报价。</p>
+      </div>
+
+      <div class="calc-layout reveal">
+        <div class="calc-form">
+          <h3>快速估算</h3>
+          <p class="calc-sub">按柜体投影面积计算，所有数值都可以直接修改。</p>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="calcWidth">宽（mm）</label>
+              <input id="calcWidth" type="number" inputmode="numeric" min="0" step="10" value="2400">
+            </div>
+            <div class="field">
+              <label for="calcHeight">高（mm）</label>
+              <input id="calcHeight" type="number" inputmode="numeric" min="0" step="10" value="2600">
+            </div>
+            <div class="field">
+              <label for="calcQty">数量（组）</label>
+              <input id="calcQty" type="number" inputmode="numeric" min="0" step="1" value="2">
+            </div>
+            <div class="field full">
+              <label for="calcBoard">板材 / 厚度 / 饰面</label>
+              <select id="calcBoard">
+                <option value="128" selected>颗粒板 · 18mm · 双饰面（128 元/㎡）</option>
+                <option value="108">颗粒板 · 9mm · 背板加强（108 元/㎡）</option>
+                <option value="168">多层板 · 18mm · 双饰面（168 元/㎡）</option>
+                <option value="198">生态板 · 18mm · 木纹饰面（198 元/㎡）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row-label">
+            <span>按投影面积计费（元/㎡）</span>
+            <span>可自行调整</span>
+          </div>
+
+          <div class="field-grid two">
+            <div class="field">
+              <label for="calcProcess">加工费（元/㎡）</label>
+              <input id="calcProcess" type="number" inputmode="decimal" min="0" step="1" value="45">
+            </div>
+            <div class="field">
+              <label for="calcDesign">设计费（元/㎡）</label>
+              <input id="calcDesign" type="number" inputmode="decimal" min="0" step="1" value="30">
+            </div>
+            <div class="field">
+              <label for="calcInstall">安装费（元/㎡）</label>
+              <input id="calcInstall" type="number" inputmode="decimal" min="0" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="calcHardware">五金估算（元/㎡）</label>
+              <input id="calcHardware" type="number" inputmode="decimal" min="0" step="1" value="60">
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-result" aria-live="polite">
+          <p class="result-label">估算合计 · 投影面积计价</p>
+          <p class="result-total"><small>¥</small><span id="calcTotal">4,031</span></p>
+          <p class="result-area">投影面积 <b id="calcArea">12.48</b> ㎡ · 约 <b id="calcPerSqm">323</b> 元/㎡</p>
+          <div class="breakdown">
+            <div class="breakdown-row"><span>板材与饰面</span><strong id="rowBoard">¥1,597</strong></div>
+            <div class="breakdown-row"><span>加工费</span><strong id="rowProcess">¥562</strong></div>
+            <div class="breakdown-row"><span>设计费</span><strong id="rowDesign">¥374</strong></div>
+            <div class="breakdown-row"><span>安装费</span><strong id="rowInstall">¥749</strong></div>
+            <div class="breakdown-row"><span>五金估算</span><strong id="rowHardware">¥749</strong></div>
+          </div>
+          <p class="result-foot">仅作快速估算参考，不含异形、见光板、抽屉、灯带等特殊增项；实际价格以双方确认的报价单与工厂核价为准。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 参考图库 & 静心堂 ===== -->
+  <section class="section tone-gray" id="gallery">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">04 · 灵感与静心</p>
+        <h2>灵感有地方放，<br>改图也有地方静一静。</h2>
+        <p class="section-lead">一边收着常用的节点与参考图，一边给被改图逼疯的设计师留个喘气的地方。</p>
+      </div>
+
+      <div class="duo-grid">
+        <article class="duo-card reveal">
+          <p class="kicker">REFERENCE LIBRARY</p>
+          <h3>设计师参考图库</h3>
+          <p>把常用收口节点、柜内分区和现场参考图收进图库。现场沟通时随手翻给客户看，比翻相册快得多。</p>
+          <div class="gallery-grid" aria-hidden="true">
+            <div class="gallery-tile tall">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M12 3.5v17M8.5 7.5h1M14.5 7.5h1M8.5 13h1M14.5 13h1"/></svg>
+              <em>衣柜内部分区</em>
+            </div>
+            <div class="gallery-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5h16v14H4Z"/><path d="M8 5v14M16 5v14M4 10h16"/></svg>
+              <em>餐边柜中线</em>
+            </div>
+            <div class="gallery-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6h14v12"/><path d="M8 6v3h8V6M7 18v-5h10v5"/></svg>
+              <em>见光板收口</em>
+            </div>
+          </div>
+        </article>
+
+        <article class="duo-card reveal delay-1">
+          <p class="kicker">ZEN ROOM</p>
+          <h3>静心堂 · 木鱼</h3>
+          <p>保留旧存档的功德与详情说明，新装累计功德独立统计，不和旧数据混在一起。改图改到崩？先敲两下。</p>
+          <div class="zen-box">
+            <div class="zen-art" aria-hidden="true">
+              <svg viewBox="0 0 120 132" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M31 84c-2-24 13-42 32-42 13 0 25 7 31 19 3-2 7-6 10-11-1 10-5 17-11 21 1 4 1 8 1 12 0 19-14 31-35 31-17 0-27-10-28-30Z" fill="#fafafa"/>
+                <path d="M45 86c11 4 22 4 33 0"/>
+                <circle cx="51" cy="72" r="2.4" fill="#1d1d1f" stroke="none"/>
+                <path d="M75 38 93 24"/>
+                <circle cx="74" cy="38" r="5" fill="#fafafa"/>
+                <path d="M44 114h32M53 108h14"/>
+              </svg>
+            </div>
+            <div class="zen-controls">
+              <button class="zen-tap" id="zenTap" type="button">轻敲一下 · 功德 +1</button>
+              <span class="zen-count">页面演示计数：<b id="zenCount">0</b><br>不会写入 App 本地存档</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 交互式机型预览 ===== -->
+  <section class="section tone-white" id="preview">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">Interactive Preview</p>
+        <h2>三块屏幕，<br>同一个工作台。</h2>
+        <p class="section-lead">点一下标签，看看量尺、算价和资料在手机上分别长什么样。</p>
+      </div>
+
+      <div class="preview-stage reveal">
+        <div class="preview-wrap">
+          <div class="preview-tabs" role="tablist" aria-label="手机预览切换">
+            <button class="preview-tab" type="button" role="tab" id="tabMeasure" aria-controls="panelMeasure" aria-selected="true" data-tab="measure">量尺标注</button>
+            <button class="preview-tab" type="button" role="tab" id="tabPricing" aria-controls="panelPricing" aria-selected="false" data-tab="pricing" tabindex="-1">算价台</button>
+            <button class="preview-tab" type="button" role="tab" id="tabLibrary" aria-controls="panelLibrary" aria-selected="false" data-tab="library" tabindex="-1">资料库</button>
+          </div>
+        </div>
+
+        <div class="preview-phone-wrap">
+          <div class="preview-phone">
+            <div class="preview-screen">
+
+              <!-- 量尺标注 -->
+              <div class="screen-panel is-active" id="panelMeasure" role="tabpanel" aria-labelledby="tabMeasure" data-panel="measure">
+                <div class="shot-probe" data-shot="measure" aria-hidden="true"></div>
+                <div class="panel-status"><span>00:08</span><span>3G ▮▮▮</span></div>
+                <p class="panel-title">量尺标注</p>
+                <p class="panel-sub">主卧衣柜 · 初尺</p>
+                <div class="mini-measure">
+                  <div class="mm-cap">主卧衣柜 · 初尺<small>横竖向自动吸附 · 轻震提示</small></div>
+                  <div class="mini-box"></div>
+                  <div class="mini-line"></div>
+                  <div class="mini-val">3200 mm</div>
+                  <div class="mini-measure-tags"><span class="on">尺寸</span><span>文字</span><span>样式</span><span>备注</span></div>
+                </div>
+              </div>
+
+              <!-- 算价台 -->
+              <div class="screen-panel" id="panelPricing" role="tabpanel" aria-labelledby="tabPricing" data-panel="pricing">
+                <div class="shot-probe" data-shot="pricing" aria-hidden="true"></div>
+                <div class="panel-status"><span>00:08</span><span>3G ▮▮▮</span></div>
+                <p class="panel-title">算价台</p>
+                <p class="panel-sub">投影面积 · 快速估算</p>
+                <div class="mini-price">
+                  <div class="mini-result">
+                    <small>估算合计</small>
+                    <strong>¥<span id="previewTotal">4,031</span></strong>
+                    <span>投影面积 <span id="previewArea">12.48</span>㎡</span>
+                  </div>
+                  <div class="mini-price-list">
+                    <div class="mini-price-row"><span>板材与饰面</span><b id="previewBoard">¥1,597</b></div>
+                    <div class="mini-price-row"><span>加工 / 设计 / 安装</span><b id="previewFee">¥1,685</b></div>
+                    <div class="mini-price-row"><span>五金估算</span><b id="previewHardware">¥749</b></div>
+                  </div>
+                  <div class="mini-chip-row"><span>板材厚度</span><span>饰面</span><span>加工</span><span>设计</span><span>安装</span><span>五金</span></div>
+                </div>
+              </div>
+
+              <!-- 资料库 -->
+              <div class="screen-panel" id="panelLibrary" role="tabpanel" aria-labelledby="tabLibrary" data-panel="library">
+                <div class="shot-probe" data-shot="library" aria-hidden="true"></div>
+                <div class="panel-status"><span>00:08</span><span>3G ▮▮▮</span></div>
+                <p class="panel-title">项目资料库</p>
+                <p class="panel-sub">图纸 / PDF / 参考图</p>
+                <div class="mini-lib">
+                  <div class="mini-folder-row"><span class="on">全部</span><span>图纸</span><span>PDF</span><span>参考图</span></div>
+                  <div class="mini-file">
+                    <div class="mini-file-icon">DXF</div>
+                    <div><strong>梅溪湖周先生_衣柜立面.dxf</strong><span>方案深化 · 2026-12-18</span></div>
+                    <span class="mini-file-meta">打开</span>
+                  </div>
+                  <div class="mini-file">
+                    <div class="mini-file-icon">PDF</div>
+                    <div><strong>主卧衣柜_尺寸确认单.pdf</strong><span>初尺记录 · 2026-12-20</span></div>
+                    <span class="mini-file-meta">打开</span>
+                  </div>
+                  <div class="mini-file">
+                    <div class="mini-file-icon">JPG</div>
+                    <div><strong>见光板收口_参考.jpg</strong><span>参考图库 · 已收藏</span></div>
+                    <span class="mini-file-meta">查看</span>
+                  </div>
+                  <div class="mini-lib-note">图纸、PDF 与照片统一挂在项目下，现场和回店都能直接翻。</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-caption">支持替换本地截图：把图片放到 <code>assets/shot-measure.png</code>、<code>assets/shot-pricing.png</code>、<code>assets/shot-library.png</code> 后会自动覆盖对应预览。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 版本与下载 ===== -->
+  <section class="section tone-gray" id="download">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">DOWNLOAD</p>
+        <h2>蓝奏云国内直下，<br>GitHub 备用。</h2>
+        <p class="section-lead">国内推荐蓝奏云下载最新 APK；需要备用或查看历史版本时再走 GitHub。版本信息优先读取页面上的 version.json，读取失败也能照常下载。</p>
+      </div>
+
+      <div class="download-panel reveal">
+        <div class="download-copy">
+          <div class="download-kicker-row">
+            <p class="kicker">VERSION &amp; DOWNLOAD</p>
+            <span class="beta-badge"><span class="beta-dot" aria-hidden="true"></span>内测版 · Beta</span>
+          </div>
+          <h2>装进手机，马上开工。</h2>
+          <p class="copy-lead">蓝奏云通道提供最新安装包 v1.5.41；GitHub 保留固定 Release 直链与 Releases 备用入口。安装后可在 App 设置 → 检查更新里继续获取后续热更。</p>
+          <p class="beta-tip"><strong>设计师内测构建</strong>：建议重要量尺与报价数据做好导出备份，请以最新安装包为准。</p>
+
+          <div class="source-switch" role="group" aria-label="下载源切换">
+            <span class="source-label">下载源</span>
+            <button class="source-option is-active" type="button" data-source-mode="lanzou" aria-pressed="true">蓝奏云（推荐）</button>
+            <button class="source-option" type="button" data-source-mode="pages" aria-pressed="false">GitHub 直链</button>
+            <button class="source-option" type="button" data-source-mode="releases" aria-pressed="false">GitHub Releases</button>
+          </div>
+          <p class="source-status" id="sourceModeStatus">当前：蓝奏云（最新安装包） · 热更构建 67</p>
+          <p class="file-protocol-tip" id="fileProtocolTip" hidden>本地预览下部分浏览器会限制外链/下载，部署到 GitHub Pages 后正常</p>
+
+          <div class="download-actions">
+            <a class="btn btn-primary" data-apk-link href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
+              <span data-download-label>前往蓝奏云下载 APK</span><span class="btn-meta" data-download-meta>v1.5.41</span>
+            </a>
+            <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
+            <a class="btn btn-ghost" id="releasesLink" href="https://github.com/keith-dev26/Guilao-update/releases" target="_blank" rel="noopener noreferrer">备用 Releases 入口</a>
+          </div>
+
+          <div class="download-links">
+            <a id="versionFeedLink" href="https://keith-dev26.github.io/Guilao-update/version.json" target="_blank" rel="noopener noreferrer">查看更新清单 version.json ↗</a>
+            <a href="https://github.com/keith-dev26/Guilao-update" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            <a href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">蓝奏云分享页 ↗</a>
+          </div>
+
+          <div class="version-grid" aria-live="polite">
+            <div class="version-cell">
+              <span>热更构建号 / versionCode</span>
+              <strong id="versionCodeText">67</strong>
+            </div>
+            <div class="version-cell">
+              <span>最低壳版本 / minShellCode</span>
+              <strong id="minShellText">64</strong>
+            </div>
+            <div class="version-cell">
+              <span>安装包文件</span>
+              <strong class="small" id="apkFileName">GuilaoWorkbench-v1.5.41.apk</strong>
+            </div>
+            <div class="version-cell">
+              <span>APK SHA-256</span>
+              <strong class="small" id="apkShaText">内置版本 · 读取中</strong>
+            </div>
+          </div>
+          <p class="feed-status" id="feedStatus">正在尝试读取 GitHub Pages 上的 version.json…</p>
+          <p class="verify-hint" id="downloadCheckHint">校验提示：读取 version.json 后显示热更构建号与安装包 SHA-256；失败时回退内置版本信息。</p>
+
+          <div class="wechat-tip" id="wechatTip" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>
+            <span>检测到内置浏览器：APK 下载可能受限 — 请点右上角「···」选择「在浏览器中打开」后再试。</span>
+          </div>
+        </div>
+
+        <aside class="install-box">
+          <h3>Android 安装提示</h3>
+          <ol class="install-steps">
+            <li>
+              <strong>允许未知来源安装</strong>
+              下载后在系统安装页按提示开启「允许安装未知应用」；不同品牌可在 设置 → 安全 / 应用管理 中授权。
+            </li>
+            <li>
+              <strong>核对包名与版本</strong>
+              包名为 <code>com.guila.workbench</code>；安装前在系统安装页核对文件名与版本。当前页面优先显示 version.json 中的构建号，读取失败则回退内置 <code>versionCode: <span data-version-code>65</span></code>。
+            </li>
+            <li>
+              <strong>微信里打不开？</strong>
+              微信会拦截 APK 下载。点右上角「···」选择「在浏览器中打开」，或复制页面链接到系统浏览器再下载。
+            </li>
+            <li>
+              <strong>覆盖安装说明</strong>
+              同签名新版本可直接覆盖旧版，本地项目、照片与标注不会清除；重要项目仍建议先在 App 内导出备份。
+            </li>
+          </ol>
+        </aside>
+      </div>
+
+      <!-- ===== 内测反馈卡片 ===== -->
+      <div class="feedback-card reveal" id="feedback">
+        <div class="feedback-copy">
+          <div class="feedback-kicker-row">
+            <p class="kicker">BETA FEEDBACK</p>
+            <span class="beta-badge"><span class="beta-dot" aria-hidden="true"></span>内测版 · Beta</span>
+          </div>
+          <h3>内测反馈</h3>
+          <p class="feedback-lead">遇到安装、标注、算价或数据问题？复制反馈模板，附上截图私信即可。</p>
+        </div>
+        <div class="feedback-body">
+          <div class="feedback-actions">
+            <button class="btn btn-primary feedback-copy-btn" id="copyFeedbackBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyFeedbackLabel">一键复制反馈模板</span>
+            </button>
+            <a class="btn btn-ghost feedback-xhs-link" href="https://www.xiaohongshu.com/user/profile/592cbf3582ec3970517f5575" target="_blank" rel="noopener noreferrer">小红书 @木作研究设 ↗</a>
+          </div>
+          <p class="feedback-copy-status" id="copyFeedbackStatus" aria-live="polite"></p>
+          <p class="feedback-hint">点开小红书私信 @木作研究设，粘贴模板并附截图即可；若微信内无法直跳，可直接搜 @木作研究设。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/icon.png" alt="" onerror="this.style.display='none'">
+        <div>
+          <strong>柜佬</strong>
+          <p>面向全屋定制设计师的现场量尺、报价与资料工作台。把工地装进口袋，把资料留在自己手机里。</p>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>下载与仓库</h4>
+        <ul>
+          <li><a data-apk-link href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">下载 APK（蓝奏云）↗</a></li>
+          <li><a href="https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk" target="_blank" rel="noopener noreferrer">GitHub 备用 APK ↗</a></li>
+          <li><button class="footer-link-btn" type="button" data-guide-open>下载与安装指引</button></li>
+          <li><a href="https://github.com/keith-dev26/Guilao-update/releases" target="_blank" rel="noopener noreferrer">备用 Releases 入口 ↗</a></li>
+          <li><a href="https://keith-dev26.github.io/Guilao-update/version.json" target="_blank" rel="noopener noreferrer">更新清单 version.json ↗</a></li>
+          <li><a href="https://github.com/keith-dev26/Guilao-update" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>内测与关注</h4>
+        <ul>
+          <li><a href="https://www.xiaohongshu.com/user/profile/592cbf3582ec3970517f5575" target="_blank" rel="noopener noreferrer">小红书 @木作研究设 ↗</a></li>
+          <li><p>内测问题欢迎私信 @木作研究设；也可在下载区一键复制反馈模板。</p></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p><strong>隐私说明：</strong>柜佬的项目、照片、标注、算价记录与页面演示计数默认保存在本机，不上传服务器；页面仅在获取版本信息与下载安装包时访问 GitHub Pages / GitHub / 蓝奏云。</p>
+      <p><strong>免责声明：</strong>页面内算价器与展示数值仅作快速估算和界面示意，不构成正式报价；实际价格、工艺与交付范围以双方确认的报价单和工厂核价为准。</p>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> 柜佬 · Android 应用</span>
+      <span>全屋定制设计师工作台</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== 下载与安装指引弹窗 ===== -->
+<div class="guide-modal" id="guideModal" aria-hidden="true">
+  <div class="guide-backdrop" data-guide-close></div>
+  <div class="guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button class="guide-close" id="guideClose" type="button" data-guide-close aria-label="关闭下载指引">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <p class="kicker">DOWNLOAD GUIDE</p>
+    <h3 id="guideTitle">Android 下载与安装指引</h3>
+    <p class="guide-lead">按下面步骤操作；如果当前在微信、QQ 或微博里打开，请先切到系统浏览器再下载。</p>
+    <ol class="guide-steps">
+      <li>
+        <strong>切到系统浏览器</strong>
+        <span>点页面右上角「···」选择「在浏览器中打开」，或复制本页链接到 Chrome / 系统浏览器。</span>
+      </li>
+      <li>
+        <strong>允许安装未知来源应用</strong>
+        <span>打开 设置 → 安全 / 应用管理 → 安装未知应用 → 允许当前浏览器安装；不同品牌路径略有差异。</span>
+      </li>
+      <li>
+        <strong>核对包名与版本</strong>
+        <span>包名 <code>com.guila.workbench</code>；当前热更构建号 <b data-guide-version>67</b>，当前通道安装包 SHA-256 <b id="guideShaText">读取中…</b>。</span>
+      </li>
+      <li>
+        <strong>覆盖安装不会清数据</strong>
+        <span>同签名 APK 可直接覆盖旧版，本地项目、照片与标注会保留；重要项目仍建议先在 App 内导出备份。</span>
+      </li>
+    </ol>
+    <div class="guide-current">
+      <span>当前下载通道</span>
+      <strong id="guideSourceText">蓝奏云（最新安装包）</strong>
+    </div>
+    <div class="guide-actions">
+      <a class="btn btn-primary" data-apk-link href="https://ssrvray.lanzout.com/iNQTZ4ka06gh" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
+        <span data-download-label>前往蓝奏云下载 APK</span>
+      </a>
+      <button class="btn btn-ghost" type="button" data-guide-close>稍后再说</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 底部液态玻璃快捷导航 ===== -->
+<nav class="dock" aria-label="快捷导航">
+  <a href="#top" data-dock="top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.5 8-6.5 8 6.5"/><path d="M6.5 9.5v9.5h11V9.5"/></svg>
+    <span>首页</span>
+  </a>
+  <a href="#projects" data-dock="projects">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+    <span>功能</span>
+  </a>
+  <a href="#preview" data-dock="preview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 18h3"/></svg>
+    <span>预览</span>
+  </a>
+  <a class="dock-download" href="#download" data-dock="download">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>
+    <span>下载</span>
+  </a>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 统一下载配置：改 mode 即可切换 lanzou / pages / releases ===== */
+  var DOWNLOAD_CONFIG = {
+    mode: "lanzou", // "lanzou" = 蓝奏云最新安装包（国内推荐）；"pages" = GitHub Release 直链；"releases" = GitHub Releases 备用入口
+    lanzouUrl: "https://ssrvray.lanzout.com/iNQTZ4ka06gh",
+    lanzouApkName: "GuilaoWorkbench-v1.5.41.apk",
+    lanzouVersionLabel: "v1.5.41",
+    lanzouSha256: "5e4f8795055885a8ed4c176db18661d13bc938f094d54d313f902441960b35e6",
+    pagesApkUrl: "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk",
+    versionUrl: "https://keith-dev26.github.io/Guilao-update/version.json",
+    releasesUrl: "https://github.com/keith-dev26/Guilao-update/releases",
+    releasesApkUrl: "", // 可选固定 Releases 资产直链；留空时回退到 releasesUrl 页面（version.json 不修改下载地址）
+    fallbackVersionCode: 67,
+    fallbackMinShellCode: 64,
+    fallbackApkName: "GuilaoWorkbench-v1.5.37.apk",
+    screenshots: {
+      measure: "assets/shot-measure.png",
+      pricing: "assets/shot-pricing.png",
+      library: "assets/shot-library.png"
+    }
+  };
+
+  var DOWNLOAD_STATE = {
+    mode: DOWNLOAD_CONFIG.mode === "releases" ? "releases" : (DOWNLOAD_CONFIG.mode === "pages" ? "pages" : "lanzou"),
+    versionData: null,
+    fromFeed: false
+  };
+
+  var $ = function(sel, el){ return (el || document).querySelector(sel); };
+  var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+
+  function safeNumber(value, fallback){
+    var n = parseFloat(value);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+  function fmtMoney(n){
+    if(!Number.isFinite(n)) return "0";
+    return Math.round(n).toLocaleString("zh-CN");
+  }
+  function fmtArea(n){
+    if(!Number.isFinite(n)) return "0";
+    return (Math.round(n * 100) / 100).toFixed(2);
+  }
+  function shortHash(hash){
+    if(typeof hash !== "string" || !hash) return "";
+    if(hash.length < 20) return hash;
+    return hash.slice(0, 10) + "…" + hash.slice(-8);
+  }
+  function getApkNameFromUrl(url){
+    if(typeof url !== "string" || !url) return "";
+    try{
+      var clean = url.split("?")[0].split("#")[0];
+      var name = clean.split("/").pop() || "";
+      if(/\.apk$/i.test(name)) return decodeURIComponent(name);
+    }catch(e){}
+    return "";
+  }
+
+  /* ===== 下载地址解析与一键切换 ===== */
+  function currentVersionCode(){
+    var data = DOWNLOAD_STATE.versionData;
+    return data && data.versionCode != null ? String(data.versionCode) : String(DOWNLOAD_CONFIG.fallbackVersionCode);
+  }
+  function currentMinShell(){
+    var data = DOWNLOAD_STATE.versionData;
+    return data && data.minShellCode != null ? String(data.minShellCode) : String(DOWNLOAD_CONFIG.fallbackMinShellCode);
+  }
+  function currentSha(){
+    var data = DOWNLOAD_STATE.versionData;
+    return data && data.apkSha256 ? String(data.apkSha256) : "";
+  }
+  function resolvePagesUrl(){
+    return DOWNLOAD_CONFIG.pagesApkUrl;
+  }
+  function resolveReleasesAssetUrl(){
+    return DOWNLOAD_CONFIG.releasesApkUrl || DOWNLOAD_CONFIG.releasesUrl;
+  }
+  function resolveDownloadUrl(){
+    if(DOWNLOAD_STATE.mode === "lanzou") return DOWNLOAD_CONFIG.lanzouUrl;
+    return DOWNLOAD_STATE.mode === "releases" ? resolveReleasesAssetUrl() : resolvePagesUrl();
+  }
+  function currentSourceName(){
+    if(DOWNLOAD_STATE.mode === "lanzou") return "蓝奏云（最新安装包）";
+    return DOWNLOAD_STATE.mode === "releases" ? "GitHub Releases 入口" : "GitHub 直链 APK";
+  }
+  function currentDisplaySha(){
+    if(DOWNLOAD_STATE.mode === "lanzou") return DOWNLOAD_CONFIG.lanzouSha256;
+    return currentSha();
+  }
+
+  function updateCheckHint(){
+    var hint = $("#downloadCheckHint");
+    if(!hint) return;
+    var sourceText = currentSourceName();
+    var sha = currentDisplaySha();
+    var msg = "校验提示：当前热更构建 " + currentVersionCode() + " · " + sourceText;
+    msg += sha ? " · 安装包 SHA-256 " + shortHash(sha) : " · 未读取到校验值（已回退内置信息）";
+    msg += " · 下载后请核对文件名与哈希。";
+    hint.textContent = msg;
+  }
+
+  function updateDownloadUI(){
+    var isReleases = DOWNLOAD_STATE.mode === "releases";
+    var isLanzou = DOWNLOAD_STATE.mode === "lanzou";
+    var url = resolveDownloadUrl();
+
+    $$("[data-apk-link]").forEach(function(a){
+      if(a.getAttribute("href") !== url) a.href = url;
+    });
+    $$("[data-download-label]").forEach(function(el){
+      el.textContent = isLanzou ? "前往蓝奏云下载 APK" : (isReleases ? "前往 GitHub Releases 下载 APK" : "前往 GitHub 下载 APK");
+    });
+    $$("[data-download-meta]").forEach(function(el){
+      el.textContent = isLanzou ? DOWNLOAD_CONFIG.lanzouVersionLabel : "构建 " + currentVersionCode();
+    });
+
+    var apkName = isLanzou ? DOWNLOAD_CONFIG.lanzouApkName : (getApkNameFromUrl(url) || DOWNLOAD_CONFIG.fallbackApkName);
+    var displaySha = currentDisplaySha();
+    setText("apkFileName", apkName);
+    setText("apkShaText", displaySha ? "SHA-256 " + shortHash(displaySha) : (DOWNLOAD_STATE.fromFeed ? "同签名持续更新" : "内置版本 · 未读取到校验值"));
+    setText("guideShaText", displaySha ? shortHash(displaySha) : "未读取（使用内置版本）");
+    setText("sourceModeStatus", "当前：" + currentSourceName() + " · 热更构建 " + currentVersionCode());
+    setText("guideSourceText", currentSourceName());
+
+    $$(".source-option").forEach(function(btn){
+      var active = btn.getAttribute("data-source-mode") === DOWNLOAD_STATE.mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    var releasesLink = $("#releasesLink");
+    if(releasesLink) releasesLink.href = DOWNLOAD_CONFIG.releasesUrl;
+    var versionFeedLink = $("#versionFeedLink");
+    if(versionFeedLink) versionFeedLink.href = DOWNLOAD_CONFIG.versionUrl;
+
+    updateCheckHint();
+  }
+
+  function applyVersionState(){
+    var code = currentVersionCode();
+    var minShell = currentMinShell();
+    var sha = currentSha();
+
+    $$("[data-version-code]").forEach(function(el){ el.textContent = code; });
+    $$("[data-guide-version]").forEach(function(el){ el.textContent = code; });
+    setText("versionCodeText", code);
+    setText("minShellText", minShell);
+    setText("apkShaText", sha ? "SHA-256 " + shortHash(sha) : (DOWNLOAD_STATE.fromFeed ? "同签名持续更新" : "内置版本 · 未读取到校验值"));
+    setText("guideShaText", sha ? shortHash(sha) : "未读取（使用内置版本）");
+
+    var statusEl = $("#feedStatus");
+    if(statusEl){
+      if(DOWNLOAD_STATE.fromFeed){
+        statusEl.textContent = "已读取 GitHub Pages 上的 version.json · versionCode " + code + " / minShellCode " + minShell;
+      }else{
+        statusEl.textContent = "已使用内置版本信息（versionCode: " + code + "），不影响下载。";
+      }
+    }
+    updateDownloadUI();
+  }
+
+  function applyBuiltInVersion(){
+    DOWNLOAD_STATE.versionData = null;
+    DOWNLOAD_STATE.fromFeed = false;
+    applyVersionState();
+  }
+
+  function loadVersion(){
+    if(typeof window.fetch !== "function"){
+      applyBuiltInVersion();
+      return;
+    }
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function(){
+      if(controller) controller.abort();
+    }, 3500);
+
+    fetch(DOWNLOAD_CONFIG.versionUrl + "?t=" + Date.now(), {
+      method: "GET",
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      clearTimeout(timer);
+      var raw = data && typeof data === "object" ? data : {};
+      var codeNum = Number(raw.versionCode);
+      if(!Number.isFinite(codeNum) || codeNum <= 0) throw new Error("invalid versionCode");
+      var minNum = Number(raw.minShellCode);
+      DOWNLOAD_STATE.versionData = {
+        versionCode: Math.floor(codeNum),
+        minShellCode: Number.isFinite(minNum) ? Math.floor(minNum) : DOWNLOAD_CONFIG.fallbackMinShellCode,
+        apkSha256: typeof raw.apkSha256 === "string" ? raw.apkSha256 : "",
+        apkUrl: typeof raw.apkUrl === "string" ? raw.apkUrl : "",
+        webBundleUrl: typeof raw.webBundleUrl === "string" ? raw.webBundleUrl : ""
+      };
+      DOWNLOAD_STATE.fromFeed = true;
+      applyVersionState();
+    }).catch(function(){
+      clearTimeout(timer);
+      applyBuiltInVersion();
+    });
+  }
+
+  /* ===== 交互预览：标签切换 ===== */
+  var tabs = $$(".preview-tab");
+  var panels = $$(".screen-panel");
+  function selectTab(name, focusTab){
+    tabs.forEach(function(tab){
+      var active = tab.getAttribute("data-tab") === name;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("tabindex", active ? "0" : "-1");
+      if(active && focusTab) tab.focus();
+    });
+    panels.forEach(function(panel){
+      panel.classList.toggle("is-active", panel.getAttribute("data-panel") === name);
+    });
+  }
+  tabs.forEach(function(tab, index){
+    tab.addEventListener("click", function(){
+      selectTab(tab.getAttribute("data-tab"), false);
+    });
+    tab.addEventListener("keydown", function(e){
+      if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var dir = e.key === "ArrowRight" ? 1 : -1;
+      var next = tabs[(index + dir + tabs.length) % tabs.length];
+      selectTab(next.getAttribute("data-tab"), true);
+    });
+  });
+
+  /* ===== 本地截图替换探测（图片不存在时保留内置模拟界面） ===== */
+  Object.keys(DOWNLOAD_CONFIG.screenshots).forEach(function(key){
+    var src = DOWNLOAD_CONFIG.screenshots[key];
+    if(!src) return;
+    var probe = new Image();
+    probe.onload = function(){
+      var target = document.querySelector('[data-shot="' + key + '"]');
+      if(target){
+        target.style.backgroundImage = 'url("' + src + '")';
+        target.classList.add("is-ready");
+      }
+    };
+    probe.onerror = function(){ /* 静默使用内置界面 */ };
+    probe.src = src;
+  });
+
+  /* ===== 投影面积算价器 ===== */
+  var calcInputs = {
+    width: $("#calcWidth"),
+    height: $("#calcHeight"),
+    qty: $("#calcQty"),
+    board: $("#calcBoard"),
+    process: $("#calcProcess"),
+    design: $("#calcDesign"),
+    install: $("#calcInstall"),
+    hardware: $("#calcHardware")
+  };
+
+  function setText(id, text){
+    var el = document.getElementById(id);
+    if(el) el.textContent = text;
+  }
+
+  function updateCalc(){
+    if(!calcInputs.width) return;
+    var w = safeNumber(calcInputs.width.value, 0);
+    var h = safeNumber(calcInputs.height.value, 0);
+    var qty = safeNumber(calcInputs.qty.value, 0);
+    var boardRate = safeNumber(calcInputs.board.value, 128);
+    var processRate = safeNumber(calcInputs.process.value, 0);
+    var designRate = safeNumber(calcInputs.design.value, 0);
+    var installRate = safeNumber(calcInputs.install.value, 0);
+    var hardwareRate = safeNumber(calcInputs.hardware.value, 0);
+
+    var area = (w / 1000) * (h / 1000) * qty;
+    var boardCost = area * boardRate;
+    var processCost = area * processRate;
+    var designCost = area * designRate;
+    var installCost = area * installRate;
+    var hardwareCost = area * hardwareRate;
+    var total = boardCost + processCost + designCost + installCost + hardwareCost;
+    var perSqm = area > 0 ? total / area : 0;
+
+    setText("calcTotal", fmtMoney(total));
+    setText("calcArea", fmtArea(area));
+    setText("calcPerSqm", fmtMoney(perSqm));
+    setText("rowBoard", "¥" + fmtMoney(boardCost));
+    setText("rowProcess", "¥" + fmtMoney(processCost));
+    setText("rowDesign", "¥" + fmtMoney(designCost));
+    setText("rowInstall", "¥" + fmtMoney(installCost));
+    setText("rowHardware", "¥" + fmtMoney(hardwareCost));
+
+    /* 同步到手机预览中的算价台 */
+    setText("previewTotal", fmtMoney(total));
+    setText("previewArea", fmtArea(area));
+    setText("previewBoard", "¥" + fmtMoney(boardCost));
+    setText("previewFee", "¥" + fmtMoney(processCost + designCost + installCost));
+    setText("previewHardware", "¥" + fmtMoney(hardwareCost));
+  }
+
+  Object.keys(calcInputs).forEach(function(key){
+    var el = calcInputs[key];
+    if(!el) return;
+    el.addEventListener("input", updateCalc);
+    el.addEventListener("change", updateCalc);
+  });
+  updateCalc();
+
+  /* ===== 静心堂页面演示（不写存档） ===== */
+  var zenCount = 0;
+  var zenTap = $("#zenTap");
+  if(zenTap){
+    zenTap.addEventListener("click", function(){
+      zenCount += 1;
+      setText("zenCount", String(zenCount));
+    });
+  }
+
+  /* ===== 内测反馈模板复制 ===== */
+  var FEEDBACK_TEMPLATE = [
+    "【柜佬内测反馈】",
+    "机型：",
+    "安卓版本：",
+    "触发页面：",
+    "问题描述："
+  ].join("\n");
+  function legacyCopyText(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  var copyFeedbackBtn = $("#copyFeedbackBtn");
+  var copyResetTimer = null;
+  if(copyFeedbackBtn){
+    copyFeedbackBtn.addEventListener("click", function(){
+      var finish = function(ok){
+        copyFeedbackBtn.classList.toggle("is-copied", !!ok);
+        setText("copyFeedbackLabel", ok ? "已复制反馈模板" : "复制失败，请手动填写");
+        setText("copyFeedbackStatus", ok ? "已复制：机型 / 安卓版本 / 触发页面 / 问题描述" : "当前浏览器限制了剪贴板，请手动复制或截图反馈");
+        if(copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(function(){
+          copyFeedbackBtn.classList.remove("is-copied");
+          setText("copyFeedbackLabel", "一键复制反馈模板");
+          setText("copyFeedbackStatus", "");
+        }, 2800);
+      };
+      if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+        navigator.clipboard.writeText(FEEDBACK_TEMPLATE).then(function(){
+          finish(true);
+        }).catch(function(){
+          finish(legacyCopyText(FEEDBACK_TEMPLATE));
+        });
+      }else{
+        finish(legacyCopyText(FEEDBACK_TEMPLATE));
+      }
+    });
+  }
+
+  /* ===== 内置浏览器（MicroMessenger / QQ / Weibo）下载引导 ===== */
+  var ua = navigator.userAgent || "";
+  if(/MicroMessenger|QQ|Weibo/i.test(ua)){
+    var inappBanner = $("#inappBanner");
+    if(inappBanner) inappBanner.classList.add("is-visible");
+    document.body.classList.add("has-inapp-banner");
+    var tip = $("#wechatTip");
+    if(tip) tip.classList.add("is-visible");
+  }
+
+  /* ===== 下载指引弹窗（所有机型可手动打开） ===== */
+  var guideModal = $("#guideModal");
+  var guideCloseBtn = $("#guideClose");
+  var guideLastFocus = null;
+
+  function openGuide(){
+    if(!guideModal) return;
+    guideLastFocus = document.activeElement;
+    guideModal.classList.add("is-open");
+    guideModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    if(guideCloseBtn) guideCloseBtn.focus();
+  }
+  function closeGuide(){
+    if(!guideModal || !guideModal.classList.contains("is-open")) return;
+    guideModal.classList.remove("is-open");
+    guideModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    if(guideLastFocus && typeof guideLastFocus.focus === "function") guideLastFocus.focus();
+  }
+  $$("[data-guide-open]").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.preventDefault();
+      openGuide();
+    });
+  });
+  $$("[data-guide-close]").forEach(function(el){
+    el.addEventListener("click", closeGuide);
+  });
+  document.addEventListener("keydown", function(e){
+    if(!guideModal || !guideModal.classList.contains("is-open")) return;
+    if(e.key === "Escape" || e.key === "Esc"){
+      closeGuide();
+      return;
+    }
+    if(e.key === "Tab"){
+      var focusables = $$("a[href], button:not([disabled])", guideModal).filter(function(el){
+        return el.offsetParent !== null;
+      });
+      if(!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if(e.shiftKey && document.activeElement === first){
+        e.preventDefault();
+        last.focus();
+      }else if(!e.shiftKey && document.activeElement === last){
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  /* ===== 下载源切换（lanzou / pages / releases） ===== */
+  $$(".source-option").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var mode = btn.getAttribute("data-source-mode");
+      if(mode !== "lanzou" && mode !== "pages" && mode !== "releases") return;
+      DOWNLOAD_STATE.mode = mode;
+      updateDownloadUI();
+    });
+  });
+
+  /* ===== 顶部导航滚动状态 ===== */
+  var topNav = $("#topNav");
+  function updateNav(){
+    if(!topNav) return;
+    topNav.classList.toggle("is-scrolled", window.scrollY > 12);
+  }
+  updateNav();
+  window.addEventListener("scroll", updateNav, { passive: true });
+
+  /* ===== 底部 Dock 当前区块高亮 ===== */
+  var dockLinks = $$(".dock [data-dock]");
+  function setDockActive(key){
+    dockLinks.forEach(function(link){
+      link.classList.toggle("is-active", link.getAttribute("data-dock") === key && !link.classList.contains("dock-download"));
+    });
+  }
+  if("IntersectionObserver" in window){
+    var dockMap = {
+      top: "top",
+      projects: "projects",
+      measure: "projects",
+      pricing: "projects",
+      gallery: "projects",
+      preview: "preview",
+      download: "download"
+    };
+    var dockObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var key = dockMap[entry.target.id];
+          if(key) setDockActive(key);
+        }
+      });
+    }, { rootMargin: "-42% 0px -50% 0px", threshold: 0 });
+    ["top", "projects", "measure", "pricing", "gallery", "preview", "download"].forEach(function(id){
+      var section = document.getElementById(id);
+      if(section) dockObserver.observe(section);
+    });
+  }
+
+  /* ===== 进场过渡 ===== */
+  var revealNodes = $$(".reveal");
+  if(!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    revealNodes.forEach(function(node){ node.classList.add("is-visible"); });
+  }else{
+    var revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
+    revealNodes.forEach(function(node){ revealObserver.observe(node); });
+  }
+
+  /* ===== 年份 ===== */
+  var yearEl = $("#year");
+  if(yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ===== file: 协议本地预览提示 ===== */
+  if(window.location && window.location.protocol === "file:"){
+    var fileProtocolTip = $("#fileProtocolTip");
+    if(fileProtocolTip) fileProtocolTip.hidden = false;
+  }
+
+  /* ===== 启动：先同步默认下载入口，再读取 version.json ===== */
+  updateDownloadUI();
+  loadVersion();
+})();
+</script>
+</body>
+</html>
