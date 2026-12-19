@@ -1,15 +1,15 @@
 {
-  "versionCode": 64,
+  "versionCode": 65,
   "minShellCode": 64,
   "forceUpdate": false,
   "changelog": [
-    "燃香倒计时定时器合并为单一驱动，删除重复轮询",
-    "标注撤销改为单向操作，重置并释放历史快照",
-    "语音播报切换前统一停止旧队列，防止连续切音色叠音",
-    "照片文件夹统一归一，脏值自动回落「现场照片」"
+    "项目卡片移除空间胶囊行，卡片内照片固定展示全部空间",
+    "新装用户累计功德从 0 起算，旧存档已有功德保留",
+    "照片文件夹统一归一，脏值自动回落「现场照片」",
+    "语音播报切换前统一停止旧队列，防止连续切音色叠音"
   ],
   "webBundleUrl": "https://raw.githubusercontent.com/keith-dev26/Guilao-update/main/guilao-web-64.zip",
-  "webSha256": "2e255fac3515e69c6da31f8be6ccba8452fb5c294dbc0169d5e28691a9f31af4",
+  "webSha256": "f0ed72d44a2ffc9c0084b9c77eb1fda99b08692ac817cde3ccde0380b4000e6f",
   "apkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk",
   "apkSha256": "8f93e5a833f368ee2a0539618f403500b9dac067363e54f97e6e6fe1487d3b92"
 }

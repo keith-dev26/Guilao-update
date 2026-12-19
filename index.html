@@ -4290,17 +4290,9 @@
               </div>
               <div class="projects-grid">
                 ${arr.map(p => {
-                  // v1.5.34：空间胶囊名统一 trim 去重；筛选值与照片空间比较同样按归一名，避免「主卧 」「 主卧」分裂
-                  // v1.5.38：空间胶囊过滤空白与「柜子」；旧筛选值若为「柜子」自动回落「全部」
-                  const spaces = [];
-                  const spaceSeen = new Set();
-                  (p.spaces || []).forEach(s => {
-                    const n = normSpaceName(s && s.name);
-                    if (n && n !== '柜子' && !spaceSeen.has(n)) { spaceSeen.add(n); spaces.push(n); }
-                  });
-                  const curSpRaw = normSpaceName(cardSpaceFilter[p.id] || '全部') || '全部';
-                  const curSp = (curSpRaw !== '全部' && curSpRaw !== '柜子' && spaceSeen.has(curSpRaw)) ? curSpRaw : '全部';
-                  if (curSpRaw !== curSp) cardSpaceFilter[p.id] = '全部';
+                  // v1.5.40：项目卡片不再展示空间胶囊行，卡片照片筛选固定回落「全部」；照片文件夹行、缩略图、传图/标注与详情空间数据保持不变
+                  const curSp = '全部';
+                  cardSpaceFilter[p.id] = '全部';
                   const curFolderRaw = normFolderName(cardFolderFilter[p.id] || '全部');
                   const curFolder = (!curFolderRaw || curFolderRaw === LEGACY_PHOTO_TYPE) ? '全部' : curFolderRaw;
                   if ((cardFolderFilter[p.id] || '全部') !== curFolder) cardFolderFilter[p.id] = curFolder;
@@ -4321,11 +4313,6 @@
                         <span class="status-tag st-${escapeHtml(p.stage)}">${escapeHtml(p.stage)}</span>
                       </div>
                       <div class="card-sub"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>${escapeHtml(p.address || '未填地址')}</div>
-                      ${spaces.length ? `
-                        <div class="space-pills">
-                          ${spaces.map(sp => `<button type="button" class="mini-pill ${curSp === sp ? 'active' : ''}" data-pid="${p.id}" data-sp="${escapeHtml(sp)}">${escapeHtml(sp)}</button>`).join('')}
-                        </div>
-                      ` : ''}
                       <div class="space-pills folder-pills">
                         <button type="button" class="mini-pill fld ${curFolder === '全部' ? 'active' : ''}" data-pid="${p.id}" data-pfolder="全部">全部照片</button>
                         ${cardFolders.map(f => `<button type="button" class="mini-pill fld ${curFolder === f ? 'active' : ''}" data-pid="${p.id}" data-pfolder="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('')}
