@@ -527,12 +527,6 @@
       line-height: 1.45;
     }
 
-    .space-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
     .mini-pill {
       display: inline-flex;
       align-items: center;
@@ -556,7 +550,9 @@
     }
 
     /* 卡片里的照片文件夹（分类）行 */
-    .space-pills.folder-pills {
+    .folder-pills {
+      display: flex;
+      flex-wrap: wrap;
       margin-top: 1px;
       padding-top: 6px;
       gap: 5px;
@@ -2371,6 +2367,75 @@
       font-size: calc(12px * var(--fs-scale));
       color: var(--text-muted);
     }
+
+    /* v1.5.42：「谁找我」统计日期 / 历史日期切换 / 当日 +1 记录 */
+    .who-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .who-date-line {
+      font-size: calc(13px * var(--fs-scale));
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .who-date-line strong { font-weight: 800; }
+    .who-total-line {
+      margin-top: 2px;
+      font-size: calc(11.5px * var(--fs-scale));
+      color: var(--text-muted);
+    }
+    .who-date-select {
+      width: auto;
+      max-width: 158px;
+      padding: 6px 26px 6px 10px;
+      font-size: calc(12px * var(--fs-scale));
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--text-primary);
+    }
+    .who-role-count {
+      min-width: 44px;
+      text-align: right;
+      font-size: calc(12px * var(--fs-scale));
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .who-event-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(128, 128, 128, 0.18);
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .who-event-head {
+      font-size: calc(11.5px * var(--fs-scale));
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .who-event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: calc(11.5px * var(--fs-scale));
+      border-bottom: 1px solid rgba(128, 128, 128, 0.10);
+    }
+    .who-event-row:last-child { border-bottom: none; }
+    .who-event-time {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .who-event-role {
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
       /* ===== 木鱼 / 烧香双舞台 + 侧键 ===== */
     .zen-stage-row {
       display: flex;
@@ -3226,6 +3291,8 @@
         xhsHandle: '@木作研究设'
       };
       const STATUS_LIST = ['初步尺寸', '复尺深化', '已下单', '已完工'];
+      // v1.5.42：「谁找我」默认角色（新装计数全部从 0 起算）
+      const ZEN_CALLER_ROLES = ['老板催单', '客户改图', '现场对接', '安装师傅', '售后'];
       const DEFAULT_QUICK_TAGS = ['净高', '总宽', '内空', '离地', '插座', '开关', '强电箱', '弱电箱', '冷热水', '前置过滤器', '燃气管', '进水管', '排水管', '梁位'];
       const ANNOT_COLORS = ['#ff3b30', '#ffd60a', '#34c759', '#0a84ff', '#ffffff', '#111111', '#a855f7'];
       const ACCENT_COLORS = ['auto', '#111111', '#3f3f46', '#71717a', '#a1a1aa', '#ffffff'];
@@ -3291,9 +3358,13 @@
           wishText: '尺寸一次过，少改稿',
           targets: ['老板催单', '客户改图', '现场对接', '安装师傅', '售后'],
           muyuTone: 'wood',
-          muted: false,
-          callerDay: new Date().toISOString().slice(0, 10),
-          callerCounts: { '老板催单': 2, '客户改图': 4, '现场对接': 3, '安装师傅': 1, '售后': 1 }
+          muted: false
+        },
+        // v1.5.42：「谁找我」独立数据（本地时区按日归零 + historyByDate 历史归档）
+        whoAsked: {
+          dateKey: todayKey(),
+          counts: { '老板催单': 0, '客户改图': 0, '现场对接': 0, '安装师傅': 0, '售后': 0 },
+          historyByDate: {}
         },
         projects: [
           {
@@ -3365,6 +3436,201 @@
         ]
       });
 
+      // ===== v1.5.42：「谁找我」本地日期 / 按日归档 helpers（严禁 UTC toISOString） =====
+      function pad2Num(n) { return n < 10 ? '0' + n : String(n); }
+      /** 按设备本地时区返回 YYYY-MM-DD；跨零点不会因 UTC 偏移跑到前一天/后一天 */
+      function todayKey(d) {
+        const dt = (d instanceof Date) ? d : new Date();
+        if (isNaN(dt.getTime())) return todayKey(new Date());
+        return dt.getFullYear() + '-' + pad2Num(dt.getMonth() + 1) + '-' + pad2Num(dt.getDate());
+      }
+      function normDateKey(v) {
+        const s = String(v == null ? '' : v).trim();
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if (!m) return '';
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dt = new Date(y, mo - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+        return s;
+      }
+      function cleanWhoRoleName(v) {
+        try { return cleanTextValue(v, 30); } catch (e) { return String(v == null ? '' : v).trim().slice(0, 30); }
+      }
+      function toNonNegInt(v) {
+        const n = Math.floor(Number(v));
+        return (isFinite(n) && n > 0) ? n : 0;
+      }
+      function makeZeroWhoCounts(extra) {
+        const out = {};
+        ZEN_CALLER_ROLES.forEach(r => { out[r] = 0; });
+        if (extra && typeof extra === 'object') {
+          Object.keys(extra).forEach(k => {
+            const nm = cleanWhoRoleName(k);
+            if (nm && !Object.prototype.hasOwnProperty.call(out, nm)) out[nm] = toNonNegInt(extra[k]);
+          });
+        }
+        return out;
+      }
+      function normalizeWhoCounts(raw) {
+        const out = makeZeroWhoCounts();
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        const META = { dateKey: 1, date: 1, total: 1, events: 1, counts: 1, historyByDate: 1 };
+        Object.keys(raw).forEach(k => {
+          if (META[k] || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+          let nm = cleanWhoRoleName(k);
+          if (!nm) return;
+          if (nm === '水电吊顶') nm = '现场对接';
+          const v = toNonNegInt(raw[k]);
+          if (v > 0) out[nm] = toNonNegInt(out[nm]) + v;
+        });
+        return out;
+      }
+      function whoCountsTotal(counts) {
+        if (!counts || typeof counts !== 'object') return 0;
+        return Object.keys(counts).reduce((s, k) => s + toNonNegInt(counts[k]), 0);
+      }
+      function normalizeWhoEvent(e, fallbackDate) {
+        if (!e || typeof e !== 'object') return null;
+        const role = cleanWhoRoleName(e.role) || '其他';
+        let ts = Number(e.ts);
+        if (!isFinite(ts) || ts < 0) ts = 0;
+        let dt = null;
+        if (ts > 0) { dt = new Date(ts); if (isNaN(dt.getTime())) dt = null; }
+        const dk = normDateKey(e.dateKey || e.date) || (dt ? todayKey(dt) : '') || normDateKey(fallbackDate);
+        const rawTime = String(e.time == null ? '' : e.time).trim();
+        const time = /^\d{2}:\d{2}:\d{2}$/.test(rawTime)
+          ? rawTime
+          : (dt ? (pad2Num(dt.getHours()) + ':' + pad2Num(dt.getMinutes()) + ':' + pad2Num(dt.getSeconds())) : '');
+        return { role, ts, dateKey: dk, date: dk, time };
+      }
+      function normalizeWhoRecord(raw, fallbackDate) {
+        const dk = normDateKey(raw && raw.dateKey) || normDateKey(fallbackDate);
+        if (!dk) return null;
+        const rawCounts = (raw && raw.counts && typeof raw.counts === 'object' && !Array.isArray(raw.counts))
+          ? raw.counts
+          : ((raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {});
+        const counts = normalizeWhoCounts(rawCounts);
+        const rawEvents = (raw && Array.isArray(raw.events)) ? raw.events : [];
+        const events = rawEvents.map(e => normalizeWhoEvent(e, dk)).filter(Boolean);
+        const total = Math.max(whoCountsTotal(counts), events.length);
+        return { dateKey: dk, counts, total, events };
+      }
+      function normalizeWhoHistoryMap(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        Object.keys(raw).forEach(k => {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+          const dk = normDateKey(k) || normDateKey(raw[k] && raw[k].dateKey);
+          if (!dk) return;
+          const rec = normalizeWhoRecord(raw[k], dk);
+          if (rec) out[dk] = rec;
+        });
+        return out;
+      }
+      /** 把 who.counts / 既有 events 写入 who.historyByDate[dateKey]（保留历史 +1 事件） */
+      function syncWhoHistoryRecord(who, dateKey, overwriteCounts) {
+        if (!who || typeof who !== 'object') return null;
+        const dk = normDateKey(dateKey);
+        if (!dk) return null;
+        if (!who.historyByDate || typeof who.historyByDate !== 'object' || Array.isArray(who.historyByDate)) who.historyByDate = {};
+        const prev = (who.historyByDate[dk] && typeof who.historyByDate[dk] === 'object') ? who.historyByDate[dk] : {};
+        const events = Array.isArray(prev.events) ? prev.events : [];
+        const sourceCounts = overwriteCounts ? (who.counts || {}) : (prev.counts || who.counts || {});
+        const counts = normalizeWhoCounts(sourceCounts);
+        const rec = normalizeWhoRecord({ dateKey: dk, counts, events }, dk);
+        who.historyByDate[dk] = rec;
+        return rec;
+      }
+      function createDefaultWhoAsked() {
+        return { dateKey: todayKey(), counts: makeZeroWhoCounts(), historyByDate: {} };
+      }
+      /**
+       * 每次打开 App / 切到静心·谁找我页 / 点 +1 前调用：
+       * 本地时区跨天 → 先把旧日期计数归档到 historyByDate，再把今日各项归 0 并更新 dateKey。
+       */
+      function ensureWhoAskedDay() {
+        let changed = false;
+        try {
+          if (typeof state === 'undefined' || !state || typeof state !== 'object') return false;
+          let who = state.whoAsked;
+          if (!who || typeof who !== 'object' || Array.isArray(who)) {
+            who = createDefaultWhoAsked();
+            state.whoAsked = who;
+            changed = true;
+          }
+          if (!who.counts || typeof who.counts !== 'object' || Array.isArray(who.counts)) {
+            who.counts = makeZeroWhoCounts();
+            changed = true;
+          } else {
+            const canon = normalizeWhoCounts(who.counts);
+            if (JSON.stringify(canon) !== JSON.stringify(who.counts)) { who.counts = canon; changed = true; }
+          }
+          if (!who.historyByDate || typeof who.historyByDate !== 'object' || Array.isArray(who.historyByDate)) {
+            who.historyByDate = {};
+            changed = true;
+          }
+          const today = todayKey();
+          const cur = normDateKey(who.dateKey);
+          if (!cur) {
+            who.dateKey = today;
+            syncWhoHistoryRecord(who, today, true);
+            return true;
+          }
+          if (cur !== today) {
+            syncWhoHistoryRecord(who, cur, true);
+            who.dateKey = today;
+            who.counts = makeZeroWhoCounts();
+            syncWhoHistoryRecord(who, today, true);
+            return true;
+          }
+          if (!who.historyByDate[today]) {
+            syncWhoHistoryRecord(who, today, true);
+            changed = true;
+          } else {
+            const rec = who.historyByDate[today];
+            const nextCounts = normalizeWhoCounts(who.counts);
+            const recCounts = normalizeWhoCounts(rec.counts);
+            if (JSON.stringify(nextCounts) !== JSON.stringify(recCounts) || !Array.isArray(rec.events)) {
+              syncWhoHistoryRecord(who, today, true);
+              changed = true;
+            } else {
+              rec.total = Math.max(whoCountsTotal(nextCounts), rec.events.length);
+            }
+          }
+          return changed;
+        } catch (e) {
+          return changed;
+        }
+      }
+      /** 记录一次「谁找我」+1：先检查跨天，再同时更新今日计数与 historyByDate 当日记录（含本地年月日/时间戳） */
+      function addWhoAskedEvent(role) {
+        ensureWhoAskedDay();
+        const who = state.whoAsked;
+        const nm = cleanWhoRoleName(role);
+        if (!nm) return 0;
+        if (!who.counts || typeof who.counts !== 'object') who.counts = makeZeroWhoCounts();
+        who.counts[nm] = toNonNegInt(who.counts[nm]) + 1;
+        const now = new Date();
+        const dateKey = normDateKey(who.dateKey) || todayKey(now);
+        const ts = now.getTime();
+        const event = {
+          role: nm,
+          ts,
+          dateKey,
+          date: dateKey,
+          time: pad2Num(now.getHours()) + ':' + pad2Num(now.getMinutes()) + ':' + pad2Num(now.getSeconds())
+        };
+        let rec = who.historyByDate[dateKey];
+        if (!rec || typeof rec !== 'object') rec = normalizeWhoRecord({ dateKey, counts: {}, events: [] }, dateKey);
+        const nextCounts = normalizeWhoCounts(who.counts);
+        rec.dateKey = dateKey;
+        rec.counts = nextCounts;
+        rec.events = (Array.isArray(rec.events) ? rec.events : []).concat(event);
+        rec.total = Math.max(whoCountsTotal(nextCounts), rec.events.length);
+        who.historyByDate[dateKey] = rec;
+        return who.counts[nm];
+      }
+
       // v1.5.32：统一年月规范化 —— 空值 / 非法 / 2026-1 / 2026/12 / 2026.12 / 2026年12月 / 202612 一律归一为 YYYY-MM；
       // normalizeState、项目筛选分组、照片 ym 全部走同一入口，避免旧备份或脏数据在年份/月份筛选里漏项
       const YM_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -3379,9 +3645,9 @@
         const fb = String(fallback == null ? '' : fallback).trim();
         if (YM_PATTERN.test(fb)) return fb;
         try { if (typeof CUR_YM === 'string' && YM_PATTERN.test(CUR_YM)) return CUR_YM; } catch (e) { }
-        return new Date().toISOString().slice(0, 7);
+        return todayKey().slice(0, 7);
       }
-      // v1.5.34：空间名轻量归一（去零宽/控制字符、折叠空白、首尾 trim）—— 卡片空间胶囊、去重与筛选均走同一入口
+      // v1.5.34：空间名轻量归一（去零宽/控制字符、折叠空白、首尾 trim）—— 详情空间去重、照片空间字段与缩略图前缀均走同一入口
       function normSpaceName(v) {
         const raw = String(v == null ? '' : v);
         try { return cleanTextValue(raw, 30); } catch (e) { return raw.replace(/\s+/g, ' ').trim().slice(0, 30); }
@@ -3428,11 +3694,61 @@
             merged.zen.callerCounts['现场对接'] = (merged.zen.callerCounts['现场对接'] || 0) + merged.zen.callerCounts['水电吊顶'];
             delete merged.zen.callerCounts['水电吊顶'];
           }
-          const today = new Date().toISOString().slice(0, 10);
-          if (merged.zen.callerDay !== today) {
-            merged.zen.callerDay = today;
-            merged.zen.callerCounts = {};
+          // ===== v1.5.42：「谁找我」旧存档兼容迁移 + 本地时区按日归零 =====
+          // 老字段：zen.callerCounts / zen.callerDay；新结构：state.whoAsked { dateKey, counts, historyByDate }
+          const whoToday = todayKey();
+          const legacyRawCounts = (merged.zen.callerCounts && typeof merged.zen.callerCounts === 'object' && !Array.isArray(merged.zen.callerCounts))
+            ? Object.assign({}, merged.zen.callerCounts) : null;
+          if (legacyRawCounts && Object.prototype.hasOwnProperty.call(legacyRawCounts, '水电吊顶')) {
+            legacyRawCounts['现场对接'] = toNonNegInt(legacyRawCounts['现场对接']) + toNonNegInt(legacyRawCounts['水电吊顶']);
+            delete legacyRawCounts['水电吊顶'];
           }
+          const legacyDayRaw = merged.zen.callerDay || merged.zen.callerDate || merged.zen.dateKey || '';
+          const parsedWhoRaw = (parsed.whoAsked && typeof parsed.whoAsked === 'object' && !Array.isArray(parsed.whoAsked)) ? parsed.whoAsked : null;
+          let migratedWho;
+          if (parsedWhoRaw) {
+            const history = normalizeWhoHistoryMap(parsedWhoRaw.historyByDate);
+            const hasOwnCounts = !!(parsedWhoRaw.counts && typeof parsedWhoRaw.counts === 'object' && !Array.isArray(parsedWhoRaw.counts));
+            let dateKey = normDateKey(parsedWhoRaw.dateKey);
+            const hadDateKey = !!dateKey;
+            if (!dateKey) dateKey = whoToday;
+            let counts;
+            if (hasOwnCounts) counts = normalizeWhoCounts(parsedWhoRaw.counts);
+            else if (legacyRawCounts) counts = normalizeWhoCounts(legacyRawCounts);
+            else if (history[dateKey]) counts = normalizeWhoCounts(history[dateKey].counts);
+            else counts = makeZeroWhoCounts();
+            migratedWho = { dateKey, counts, historyByDate: history };
+            // 缺少 dateKey 或 historyByDate：补本地 todayKey，并把现有计数安全归档到对应日期
+            if (!hadDateKey || !parsedWhoRaw.historyByDate || !history[dateKey]) {
+              syncWhoHistoryRecord(migratedWho, dateKey, true);
+            }
+            if (dateKey !== whoToday) {
+              // 旧日期计数已归档 → 今日按本地时区归零
+              syncWhoHistoryRecord(migratedWho, dateKey, true);
+              migratedWho.dateKey = whoToday;
+              migratedWho.counts = makeZeroWhoCounts();
+              syncWhoHistoryRecord(migratedWho, whoToday, true);
+            } else {
+              migratedWho.dateKey = whoToday;
+              syncWhoHistoryRecord(migratedWho, whoToday, true);
+            }
+          } else {
+            // 老存档没有 whoAsked：保留 zen.callerCounts，归档到旧 callerDay（缺失/非法则用本地今天）
+            const oldDate = normDateKey(legacyDayRaw) || whoToday;
+            const oldCounts = legacyRawCounts ? normalizeWhoCounts(legacyRawCounts) : makeZeroWhoCounts();
+            migratedWho = { dateKey: oldDate, counts: oldCounts, historyByDate: {} };
+            if (legacyRawCounts) syncWhoHistoryRecord(migratedWho, oldDate, true);
+            if (oldDate !== whoToday) {
+              migratedWho.dateKey = whoToday;
+              migratedWho.counts = makeZeroWhoCounts();
+              syncWhoHistoryRecord(migratedWho, whoToday, true);
+            } else {
+              syncWhoHistoryRecord(migratedWho, whoToday, true);
+            }
+          }
+          merged.whoAsked = migratedWho;
+          // 清理旧字段，避免旧 callerCounts 下次保存后又覆盖新结构
+          try { delete merged.zen.callerCounts; delete merged.zen.callerDay; delete merged.zen.callerDate; delete merged.zen.dateKey; } catch (e) { }
           const cleanList = (arr, keepFn) => (Array.isArray(arr) ? arr : []).filter(x => x && typeof x === 'object' && !Array.isArray(x) && (!keepFn || keepFn(x)));
           const cleanObj = (o) => Object.keys(o || {}).reduce((acc, k) => {
             if (k === '__proto__' || k === 'constructor' || k === 'prototype') return acc;
@@ -3515,7 +3831,23 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return DEFAULT_STATE();
-          return normalizeState(JSON.parse(raw));
+          const parsed = JSON.parse(raw);
+          const norm = normalizeState(parsed);
+          // v1.5.42：首次加载完成 whoAsked 迁移 / 跨天归零后立即落盘，避免刷新又回到旧结构
+          try {
+            const beforeWho = parsed && parsed.whoAsked;
+            const beforeZen = parsed && parsed.zen;
+            const needPersist = !beforeWho
+              || !normDateKey(beforeWho.dateKey)
+              || !beforeWho.historyByDate
+              || !!(beforeZen && (beforeZen.callerCounts || beforeZen.callerDay || beforeZen.callerDate))
+              || !!(norm.whoAsked && beforeWho && norm.whoAsked.dateKey !== beforeWho.dateKey)
+              || !!(norm.whoAsked && beforeWho && beforeWho.historyByDate && !beforeWho.historyByDate[norm.whoAsked.dateKey]);
+            if (needPersist && norm && norm.whoAsked) {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(norm)); } catch (e) { }
+            }
+          } catch (e) { }
+          return norm;
         } catch (e) {
           return DEFAULT_STATE();
         }
@@ -3544,6 +3876,8 @@
         if (V[key]) state.voiceStyle = V[key];
       })();
       let activeTab = 'projects';
+      let zenWhoViewDate = ''; // 空字符串 = 跟随今天；非空 = 在「谁找我」弹窗查看某天历史记录
+      try { ensureWhoAskedDay(); } catch (e) { }
       let statusFilter = '全部';
       let selectedYear = String(CUR_YEAR);
       let selectedMonth = '全部';
@@ -3564,7 +3898,6 @@
       }
       let calcSubTab = 'calc';
       let dockSuppressUntil = 0;
-      let cardSpaceFilter = {};
       let cardFolderFilter = {};
       let cardPhotoExpanded = {};
       const CARD_PHOTO_LIMIT = 8;
@@ -4158,10 +4491,12 @@
       }
 
       function getTopCallerText() {
-        const entries = Object.entries(state.zen.callerCounts || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-        const total = entries.reduce((s, [, v]) => s + v, 0);
+        try { ensureWhoAskedDay(); } catch (e) { }
+        const who = (state && state.whoAsked) || {};
+        const entries = Object.entries(who.counts || {}).filter(([, v]) => toNonNegInt(v) > 0).sort((a, b) => toNonNegInt(b[1]) - toNonNegInt(a[1]));
+        const total = entries.reduce((s, [, v]) => s + toNonNegInt(v), 0);
         if (!total) return '今日暂无催单记录 · 心如止水';
-        return `今日 ${total} 次 · 榜首 ${entries[0][0]} ${entries[0][1]}次`;
+        return `今日 ${total} 次 · 榜首 ${entries[0][0]} ${toNonNegInt(entries[0][1])}次`;
       }
 
       function renderHeader() {
@@ -4290,18 +4625,16 @@
               </div>
               <div class="projects-grid">
                 ${arr.map(p => {
-                  // v1.5.40：项目卡片不再展示空间胶囊行，卡片照片筛选固定回落「全部」；照片文件夹行、缩略图、传图/标注与详情空间数据保持不变
-                  const curSp = '全部';
-                  cardSpaceFilter[p.id] = '全部';
+                  // v1.5.41：项目卡片彻底移除空间胶囊行与旧筛选状态，仅保留照片文件夹筛选；缩略图空间前缀与详情空间数据不动
                   const curFolderRaw = normFolderName(cardFolderFilter[p.id] || '全部');
                   const curFolder = (!curFolderRaw || curFolderRaw === LEGACY_PHOTO_TYPE) ? '全部' : curFolderRaw;
                   if ((cardFolderFilter[p.id] || '全部') !== curFolder) cardFolderFilter[p.id] = curFolder;
-                  const allSpacePhotos = (p.photos || []).filter(ph => (curSp === '全部' || normSpaceName(ph.space) === curSp) && (curFolder === '全部' || normPhotoFolder(ph.type) === curFolder));
+                  const filteredPhotos = (p.photos || []).filter(ph => curFolder === '全部' || normPhotoFolder(ph.type) === curFolder);
                   // 只显示当前项目里有照片的文件夹（外加当前正选中的那个），没照片的收在「＋ 文件夹」管理里；脏分类先走 normPhotoFolder 归一
                   const cardFolders = photoFolderList().filter(f => curFolder === f || (p.photos || []).some(ph => normPhotoFolder(ph.type) === f));
                   const cardExpanded = !!cardPhotoExpanded[p.id];
-                  const photos = cardExpanded ? allSpacePhotos : allSpacePhotos.slice(0, CARD_PHOTO_LIMIT);
-                  const morePhotos = allSpacePhotos.length - CARD_PHOTO_LIMIT;
+                  const photos = cardExpanded ? filteredPhotos : filteredPhotos.slice(0, CARD_PHOTO_LIMIT);
+                  const morePhotos = filteredPhotos.length - CARD_PHOTO_LIMIT;
                   const files = (p.files || []).slice(0, 2);
                   return `
                     <article class="project-card glass" data-card-pid="${escapeHtml(p.id)}">
@@ -4313,13 +4646,13 @@
                         <span class="status-tag st-${escapeHtml(p.stage)}">${escapeHtml(p.stage)}</span>
                       </div>
                       <div class="card-sub"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>${escapeHtml(p.address || '未填地址')}</div>
-                      <div class="space-pills folder-pills">
+                      <div class="folder-pills">
                         <button type="button" class="mini-pill fld ${curFolder === '全部' ? 'active' : ''}" data-pid="${p.id}" data-pfolder="全部">全部照片</button>
                         ${cardFolders.map(f => `<button type="button" class="mini-pill fld ${curFolder === f ? 'active' : ''}" data-pid="${p.id}" data-pfolder="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('')}
                         <button type="button" class="mini-pill folder-new" data-pfolder-new="${p.id}">＋ 文件夹</button>
                       </div>
                       <div class="photo-strip">
-                        ${allSpacePhotos.length === 0 ? ((p.photos || []).length === 0
+                        ${filteredPhotos.length === 0 ? ((p.photos || []).length === 0
           ? `<div class="photo-empty-hint">还没有照片，点下方「＋ 传图/标注」添加</div>`
           : `<div class="photo-empty-hint">当前筛选下没有照片 <button type="button" class="link-btn" data-card-clear="${p.id}">重置筛选</button></div>`) : ''}
                         ${photos.map(ph => `
@@ -4335,10 +4668,10 @@
                           <span>传图/标注</span>
                         </button>
                       </div>
-                      ${(morePhotos > 0 || (cardExpanded && allSpacePhotos.length > CARD_PHOTO_LIMIT)) ? `
+                      ${(morePhotos > 0 || (cardExpanded && filteredPhotos.length > CARD_PHOTO_LIMIT)) ? `
                         <button type="button" class="photo-more-btn" data-photo-more="${p.id}">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${cardExpanded ? 'M6.5 14.5 12 9l5.5 5.5' : 'M6.5 9.5 12 15l5.5-5.5'}"/></svg>
-                          <span>${cardExpanded ? '收起照片' : `查看更多照片 · 共 ${allSpacePhotos.length} 张`}</span>
+                          <span>${cardExpanded ? '收起照片' : `查看更多照片 · 共 ${filteredPhotos.length} 张`}</span>
                         </button>
                       ` : ''}
                       <div class="files-box">
@@ -4400,17 +4733,6 @@
           el.addEventListener('click', () => openProjectDetail(el.dataset.detail));
         });
 
-        document.querySelectorAll('[data-pid][data-sp]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const pid = btn.dataset.pid;
-            const sp = normSpaceName(btn.dataset.sp);
-            const curSpNow = normSpaceName(cardSpaceFilter[pid] || '全部') || '全部';
-            // 没有「全部空间」按钮了：再点一次已选中的空间即取消筛选、回到全部（比较前统一 trim）
-            cardSpaceFilter[pid] = (sp && curSpNow === sp) ? '全部' : (sp || '全部');
-            rerenderProjectsKeepPosition(pid);
-          });
-        });
-
         // 卡片照片文件夹：点击筛选（已选中的再点一次＝取消回全部照片）/ 长按管理（改名、删除）/ ＋新建
         document.querySelectorAll('[data-pfolder]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4427,7 +4749,6 @@
         document.querySelectorAll('[data-card-clear]').forEach(btn => {
           btn.addEventListener('click', () => {
             const pid = btn.dataset.cardClear;
-            cardSpaceFilter[pid] = '全部';
             cardFolderFilter[pid] = '全部';
             rerenderProjectsKeepPosition(pid);
           });
@@ -4659,7 +4980,6 @@
           state.projects = state.projects.filter(x => x.id !== p.id);
           // 清掉该项目的筛选/展开字典与内存缩略图缓存
           try { delete cardPhotoExpanded[p.id]; } catch (e) { }
-          try { if (typeof cardSpaceFilter === 'object' && cardSpaceFilter) { delete cardSpaceFilter[p.id]; } } catch (e) { }
           try { if (typeof cardFolderFilter === 'object' && cardFolderFilter) { delete cardFolderFilter[p.id]; } } catch (e) { }
           doomed.forEach(dp => (dp.photos || []).forEach(ph => { try { delete PHOTO_THUMB_MEM[ph.id]; } catch (e) { } }));
           saveState();
@@ -5622,6 +5942,10 @@ let measureView = 'home';
 
       function renderZenPage() {
         const z = state.zen;
+        const whoDayChanged = ensureWhoAskedDay();
+        if (whoDayChanged) { try { saveState(); } catch (e) { } }
+        const who = state.whoAsked || { dateKey: todayKey(), counts: {} };
+        const whoDateKey = normDateKey(who.dateKey) || todayKey();
         const remaining = zenBurnRemainMs(z);
         const burning = remaining > 0;
         syncZenBurnTicker();
@@ -5630,7 +5954,7 @@ let measureView = 'home';
         const burnLine = burning ? `燃香中 ${mm}:${ss}` : '未燃香';
         const burnMins = Math.round((z.burnDurationMs || 180000) / 60000);
 
-        const entries = Object.entries(z.callerCounts || {}).filter(([, v]) => v > 0)
+        const entries = Object.entries(who.counts || {}).map(([k, v]) => [k, toNonNegInt(v)]).filter(([, v]) => v > 0)
           .sort((a, b) => b[1] - a[1]).slice(0, 3);
         const maxCount = entries.length ? entries[0][1] : 1;
 
@@ -5696,7 +6020,7 @@ let measureView = 'home';
 
               <section class="zen-board glass" id="zenBoardOpen" role="button" tabindex="0" aria-label="打开今日谁找我">
                 <div class="zen-board-head">
-                  <span class="zb-title">今日谁找我</span>
+                  <span class="zb-title">今日谁找我 · ${escapeHtml(whoDateKey)}</span>
                   <span class="zb-pill">${escapeHtml(getTopCallerText())}</span>
                 </div>
                 ${callerHtml}
@@ -5717,7 +6041,7 @@ let measureView = 'home';
             state.zen.incenseCount = (z.incenseCount || 0) + 1;
             state.zen.merit += 3;
             if (z.wishTarget) {
-              z.callerCounts[z.wishTarget] = (z.callerCounts[z.wishTarget] || 0) + 1;
+              addWhoAskedEvent(z.wishTarget);
             }
             saveState();
             playIncenseSound();
@@ -5874,7 +6198,7 @@ let measureView = 'home';
 
             <section class="zen-board glass" id="zenBoardOpen" role="button" tabindex="0" aria-label="打开今日谁找我">
               <div class="zen-board-head">
-                <span class="zb-title">今日谁找我</span>
+                <span class="zb-title">今日谁找我 · ${escapeHtml(whoDateKey)}</span>
                 <span class="zb-pill">${escapeHtml(getTopCallerText())}</span>
               </div>
               ${callerHtml}
@@ -6483,22 +6807,27 @@ let measureView = 'home';
 
       function openZenModal(tab) {
         const zTab = tab || 'incense';
+        if (zTab === 'who') {
+          const changed = ensureWhoAskedDay();
+          if (changed) { try { saveState(); renderHeader(); } catch (e) { } }
+          zenWhoViewDate = '';
+        }
         $('zenTabs').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ztab === zTab));
         renderZenTabBody(zTab);
         openModal('zenModal');
       }
 
-      // 「谁找我」角色清单：默认项 + 用户新增的祈愿对象（z.targets）+ 今日已有计数的对象，去重合并保序
-      const ZEN_CALLER_DEFAULTS = ['老板催单', '客户改图', '现场对接', '安装师傅', '售后'];
-      function zenCallerRoles(z) {
+      // 「谁找我」角色清单：默认项 + 用户新增的祈愿对象（z.targets）+ 当前/历史有计数的对象，去重合并保序
+      function zenCallerRoles(who, targets, extraCounts) {
         const out = [];
         const push = (n) => {
-          const nm = String(n == null ? '' : n).trim();
+          const nm = cleanWhoRoleName(n);
           if (nm && out.indexOf(nm) === -1) out.push(nm);
         };
-        ZEN_CALLER_DEFAULTS.forEach(push);
-        ((z && Array.isArray(z.targets)) ? z.targets : []).forEach(push);
-        Object.keys((z && z.callerCounts) || {}).forEach(k => { if ((z.callerCounts[k] || 0) > 0) push(k); });
+        ZEN_CALLER_ROLES.forEach(push);
+        ((targets && Array.isArray(targets)) ? targets : []).forEach(push);
+        Object.keys((who && who.counts) || {}).forEach(k => { if (toNonNegInt(who.counts[k]) > 0) push(k); });
+        Object.keys(extraCounts || {}).forEach(k => { if (toNonNegInt(extraCounts[k]) > 0) push(k); });
         return out;
       }
 
@@ -6573,7 +6902,7 @@ let measureView = 'home';
             z.incenseCount = (z.incenseCount || 0) + 1;
             z.merit += 3;
             if (z.wishTarget) {
-              z.callerCounts[z.wishTarget] = (z.callerCounts[z.wishTarget] || 0) + 1;
+              addWhoAskedEvent(z.wishTarget);
             }
             saveState();
             playIncenseSound();
@@ -6611,30 +6940,80 @@ let measureView = 'home';
             });
           });
         } else {
-          // 「谁找我」：默认 5 个角色 + 祈愿对象 z.targets（含用户新增），去重合并；今日有计数的对象也兜底保留，保证新增对象也能 +1
-          const list = zenCallerRoles(z);
+          // 「谁找我」：本地时区按日归零 + 当前统计日期 + 历史日期切换查看（historyByDate）
+          const dayChanged = ensureWhoAskedDay();
+          if (dayChanged) {
+            try { saveState(); renderHeader(); } catch (e) { }
+            if (activeTab === 'zen') { try { renderZenPage(); } catch (e) { } }
+          }
+          const who = state.whoAsked;
+          const today = todayKey();
+          const curDate = normDateKey(who.dateKey) || today;
+          const hist = (who.historyByDate && typeof who.historyByDate === 'object' && !Array.isArray(who.historyByDate)) ? who.historyByDate : {};
+          const dateSet = new Set();
+          dateSet.add(today);
+          dateSet.add(curDate);
+          Object.keys(hist).forEach(d => { const dk = normDateKey(d); if (dk) dateSet.add(dk); });
+          const dates = Array.from(dateSet).sort().reverse();
+          if (zenWhoViewDate && !dateSet.has(zenWhoViewDate)) zenWhoViewDate = '';
+          const viewDate = zenWhoViewDate || curDate;
+          const isToday = viewDate === curDate;
+          const viewRec = isToday ? (hist[curDate] || null) : (hist[viewDate] || null);
+          const viewCounts = normalizeWhoCounts(isToday ? who.counts : ((viewRec && viewRec.counts) || {}));
+          const viewEvents = (viewRec && Array.isArray(viewRec.events)) ? viewRec.events : [];
+          const viewTotal = Math.max(whoCountsTotal(viewCounts), viewEvents.length);
+          const list = zenCallerRoles(who, z.targets, viewCounts);
+          const dateOptions = dates.map(d => `<option value="${escapeHtml(d)}"${d === viewDate ? ' selected' : ''}>${escapeHtml(d)}${d === today ? ' · 今天' : ''}</option>`).join('');
+          const eventHtml = viewEvents.length ? `
+            <div class="who-event-list">
+              <div class="who-event-head">当日 +1 记录（本地时间）</div>
+              ${viewEvents.slice().reverse().map(ev => `
+                <div class="who-event-row">
+                  <span class="who-event-time">${escapeHtml((ev.dateKey || viewDate) + ' ' + (ev.time || '--:--:--'))}</span>
+                  <span class="who-event-role">${escapeHtml(ev.role || '')} +1</span>
+                </div>
+              `).join('')}
+            </div>` : (isToday ? '' : `<div class="zen-empty" style="margin-top:8px;">当天没有 +1 记录</div>`);
           body.innerHTML = `
-            <div class="card-sub" style="margin-bottom:10px;">点一下记一笔今天谁又找你了：</div>
+            <div class="who-toolbar">
+              <div>
+                <div class="who-date-line">统计日期：<strong id="whoStatDate">${escapeHtml(viewDate)}</strong>${isToday ? ' · 今天' : ' · 历史'}</div>
+                <div class="who-total-line">合计 ${viewTotal} 次${isToday ? '' : ' · 只读'}</div>
+              </div>
+              <select id="whoDateSelect" class="field-input who-date-select" aria-label="切换查看历史日期">
+                ${dateOptions}
+              </select>
+            </div>
+            <div class="card-sub" style="margin-bottom:10px;">${isToday ? '点一下记一笔今天谁又找你了：' : '历史记录（只读），可切换日期回看：'}</div>
             ${list.map(role => {
-              const cnt = (z.callerCounts && z.callerCounts[role]) || 0;
+              const cnt = toNonNegInt(viewCounts[role]);
               return `
                 <div class="item-row">
                   <div class="row-flex" style="justify-content:space-between;">
                     <span style="font-weight:700;">${escapeHtml(role)}（${cnt} 次）</span>
-                    <button type="button" class="btn sm soft" data-caller-plus="${escapeHtml(role)}">+1</button>
+                    ${isToday ? `<button type="button" class="btn sm soft" data-caller-plus="${escapeHtml(role)}">+1</button>` : `<span class="who-role-count">${cnt} 次</span>`}
                   </div>
                 </div>
               `;
             }).join('')}
+            ${eventHtml}
           `;
+          const sel = $('whoDateSelect');
+          if (sel) sel.addEventListener('change', () => {
+            const v = sel.value;
+            zenWhoViewDate = (v === state.whoAsked.dateKey) ? '' : v;
+            renderZenTabBody('who');
+          });
           body.querySelectorAll('[data-caller-plus]').forEach(btn => {
             btn.addEventListener('click', () => {
               const r = btn.dataset.callerPlus;
-              z.callerCounts[r] = (z.callerCounts[r] || 0) + 1;
+              zenWhoViewDate = '';
+              addWhoAskedEvent(r);
               z.merit += 1;
               saveState();
-              renderZenTabBody('who');
               renderHeader();
+              renderZenTabBody('who');
+              if (activeTab === 'zen') renderZenPage();
             });
           });
         }
@@ -7079,7 +7458,6 @@ let measureView = 'home';
           measureTypeFilter = '全部';
           measureYmFilter = '';
           measurePhotoSearch = '';
-          Object.keys(cardSpaceFilter).forEach(k => { delete cardSpaceFilter[k]; });
           Object.keys(cardFolderFilter).forEach(k => { delete cardFolderFilter[k]; });
           Object.keys(cardPhotoExpanded).forEach(k => { delete cardPhotoExpanded[k]; });
         } catch (e) { }
@@ -8703,8 +9081,16 @@ let measureView = 'home';
 
         document.querySelectorAll('#zenTabs [data-ztab]').forEach(btn => {
           btn.addEventListener('click', () => {
+            const tab = btn.dataset.ztab;
+            if (tab === 'who') {
+              const changed = ensureWhoAskedDay();
+              if (changed) {
+                try { saveState(); renderHeader(); if (activeTab === 'zen') renderZenPage(); } catch (e) { }
+              }
+              zenWhoViewDate = '';
+            }
             document.querySelectorAll('#zenTabs [data-ztab]').forEach(b => b.classList.toggle('active', b === btn));
-            renderZenTabBody(btn.dataset.ztab);
+            renderZenTabBody(tab);
           });
         });
 
@@ -9303,7 +9689,12 @@ let measureView = 'home';
           zenStage = 'muyu';
         }
         activeTab = tab;
-        if (tab === 'zen') syncZenBurnTicker();
+        if (tab === 'zen') {
+          const whoChanged = ensureWhoAskedDay();
+          if (whoChanged) { try { saveState(); } catch (e) { } }
+          zenWhoViewDate = '';
+          syncZenBurnTicker();
+        }
         const dockTab = tab === 'calc' ? 'settings' : tab;
         const idx = ['projects', 'measure', 'zen', 'settings'].indexOf(dockTab);
         const lens = $('dockLens');
@@ -9389,13 +9780,33 @@ let measureView = 'home';
       window.addEventListener('pageshow', () => {
         syncAppVh();
         try { if (typeof applyTheme === 'function') applyTheme(); } catch (e) { }
+        try {
+          if (ensureWhoAskedDay()) {
+            saveState();
+            renderHeader();
+            if (activeTab === 'zen') renderZenPage();
+          }
+        } catch (e) { }
         try { syncZenBurnTicker(); } catch (e) { }
         try { scheduleThumbRetry(1200); } catch (e) { }
       });
       window.addEventListener('online', () => { try { scheduleThumbRetry(600); } catch (e) { } });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { try { stopZenAuto(); stopZenBurnTicker(); } catch (e) { } }
-        else { syncAppVh(); try { if (typeof applyTheme === 'function') applyTheme(); } catch (e) { } try { syncZenBurnTicker(); } catch (e) { } try { scheduleThumbRetry(1200); } catch (e) { } }
+        else {
+          syncAppVh();
+          try { if (typeof applyTheme === 'function') applyTheme(); } catch (e) { }
+          try {
+            if (ensureWhoAskedDay()) {
+              saveState();
+              renderHeader();
+              if (activeTab === 'zen') renderZenPage();
+              else if (activeTab === 'projects') renderProjects();
+            }
+          } catch (e) { }
+          try { syncZenBurnTicker(); } catch (e) { }
+          try { scheduleThumbRetry(1200); } catch (e) { }
+        }
       });
       // 长按/识图防抢夺：标注台与缩略图屏蔽系统上下文菜单
       document.addEventListener('contextmenu', e => {
