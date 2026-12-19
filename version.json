@@ -1,15 +1,15 @@
 {
-  "versionCode": 66,
+  "versionCode": 67,
   "minShellCode": 64,
   "forceUpdate": false,
   "changelog": [
-    "安卓壳接入 GitHub 自动更新，设置页新增「检查更新」入口",
-    "壳版本不足时提示下载同签名 APK，覆盖安装不丢数据",
-    "热更包下载后校验 SHA-256，通过后覆盖并自动刷新，失败静默回退",
-    "保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变"
+    "「谁找我」新装各项计数与累计功德默认归零，按设备本地时区每日自动归零",
+    "新增 historyByDate 历史日期归档，弹窗显示当前统计日期并支持切换查看历史记录与 +1 本地时间明细",
+    "旧存档自动兼容迁移：保留已有项目、照片、快照与功德，旧计数安全归档到对应日期，缺失 dateKey/historyByDate 自动补齐",
+    "热更包 guilao-web-64.zip 重新打包并更新 SHA-256，保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变"
   ],
   "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-64.zip",
-  "webSha256": "fa7c7a256af6b060b3257f57547d12308806e8c0fd18c66ae091dc86d19eb842",
+  "webSha256": "923e7b0c4ed0b9213cda6df018eb0a0c01496e5c3b3f2572821c11cad212fd0b",
   "apkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk",
   "apkSha256": "8f93e5a833f368ee2a0539618f403500b9dac067363e54f97e6e6fe1487d3b92"
 }
