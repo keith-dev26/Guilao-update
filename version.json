@@ -1,6 +1,6 @@
 {
   "versionCode": 66,
-  "minShellCode": 99,
+  "minShellCode": 64,
   "forceUpdate": false,
   "changelog": [
     "安卓壳接入 GitHub 自动更新，设置页新增「检查更新」入口",
