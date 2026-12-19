@@ -4290,11 +4290,15 @@
               <div class="projects-grid">
                 ${arr.map(p => {
                   // v1.5.34：空间胶囊名统一 trim 去重；筛选值与照片空间比较同样按归一名，避免「主卧 」「 主卧」分裂
+                  // v1.5.38：空间胶囊过滤空白与「柜子」；旧筛选值若为「柜子」自动回落「全部」
                   const spaces = [];
                   const spaceSeen = new Set();
-                  (p.spaces || []).forEach(s => { const n = normSpaceName(s && s.name); if (n && !spaceSeen.has(n)) { spaceSeen.add(n); spaces.push(n); } });
+                  (p.spaces || []).forEach(s => {
+                    const n = normSpaceName(s && s.name);
+                    if (n && n !== '柜子' && !spaceSeen.has(n)) { spaceSeen.add(n); spaces.push(n); }
+                  });
                   const curSpRaw = normSpaceName(cardSpaceFilter[p.id] || '全部') || '全部';
-                  const curSp = (curSpRaw !== '全部' && spaceSeen.has(curSpRaw)) ? curSpRaw : '全部';
+                  const curSp = (curSpRaw !== '全部' && curSpRaw !== '柜子' && spaceSeen.has(curSpRaw)) ? curSpRaw : '全部';
                   if (curSpRaw !== curSp) cardSpaceFilter[p.id] = '全部';
                   const curFolderRaw = normFolderName(cardFolderFilter[p.id] || '全部');
                   const curFolder = (!curFolderRaw || curFolderRaw === LEGACY_PHOTO_TYPE) ? '全部' : curFolderRaw;
