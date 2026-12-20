@@ -3286,7 +3286,7 @@
       }
       const CLOUD_KEY = 'guilao_icloud_snapshot_v1';
       const SNAPSHOT_KEY = 'snapshot_state_v1'; // IndexedDB 里的「本机快照」
-      const APP_VERSION = '1.5.43';
+      const APP_VERSION = '1.5.44';
       // 应用商店页尚未上架：留空并在按钮处明确引导，不再跳转到占位链接或商店首页
       const APP_STORE_CONFIG = {
         iosUrl: '',
@@ -5351,6 +5351,13 @@ let measureView = 'home';
         const list = photoFolderList();
         return list.indexOf('现场照片') >= 0 ? '现场照片' : (list[0] || '现场照片');
       }
+      // v1.5.44：删除某文件夹后实际可回落的文件夹 —— 必须从「删除后剩余列表」里挑，避免现场照片被改名后目标指向自己变成幽灵分类
+      function folderDeleteTarget(name) {
+        const targetName = normFolderName(name);
+        const remaining = photoFolderList().filter(x => x !== targetName);
+        if (!remaining.length) return '';
+        return remaining.indexOf('现场照片') >= 0 ? '现场照片' : remaining[0];
+      }
       function savePhotoFolders(list) {
         state.photoFolders = list.length ? list : [...DEFAULT_PHOTO_FOLDERS];
         return saveState();
@@ -5413,10 +5420,12 @@ let measureView = 'home';
         const currentList = photoFolderList();
         if (currentList.indexOf(name) < 0) { showToast('文件夹不存在'); return false; }
         if (currentList.length <= 1) { showToast('至少要留一个文件夹'); return false; }
-        const target = fallbackPhotoFolder();
+        const nextList = currentList.filter(x => x !== name);
+        // v1.5.44：目标必须从剩余列表里选；旧逻辑在「现场照片」被改名后会把照片移回正在删除的自己，产生幽灵分类
+        const target = folderDeleteTarget(name);
+        if (!target) { showToast('至少要留一个文件夹'); return false; }
         const prevFolders = Array.isArray(state.photoFolders) ? state.photoFolders.slice() : null;
         const moved = [];
-        const nextList = currentList.filter(x => x !== name);
         state.photoFolders = nextList;
         state.projects.forEach(p => (p.photos || []).forEach(ph => { if ((ph.type || '现场照片') === name) { moved.push({ ph, prev: ph.type }); ph.type = target; } }));
         const prevMeasure = measureTypeFilter;
@@ -5506,6 +5515,10 @@ let measureView = 'home';
               </div>`).join('')}
             </div>`;
         } else {
+          const delTarget = folderDeleteTarget(name);
+          const delDesc = name === '现场照片'
+            ? '「现场照片」是默认分类，不能删除；可长按改名，或先把照片移到其他文件夹。'
+            : (delTarget ? `删除后照片自动移回「${escapeHtml(delTarget)}」，不会丢。` : '至少要留一个文件夹，当前不能删除。');
           body.innerHTML = `
             <div class="item-row">
               <div class="field-label">修改名字</div>
@@ -5516,7 +5529,7 @@ let measureView = 'home';
               </div>
             </div>
             <div class="item-row" style="font-size:11.5px; color:var(--text-muted);">
-              这个文件夹里有 ${folderPhotoCount(name)} 张照片 · 改名后照片一起跟着走；删除后照片自动移回「现场照片」，不会丢。
+              这个文件夹里有 ${folderPhotoCount(name)} 张照片 · 改名后照片一起跟着走；${delDesc}
             </div>`;
         }
         openModal('folderModal');
@@ -7418,9 +7431,17 @@ let measureView = 'home';
       const PENDING_FULL_RETRY = {};
       let fullRetryTimer = 0;
       function markFullRetry(ph, key, dataUrl) {
-        if (!ph || !key || !dataUrl) return;
+        if (!ph || !key) return;
+        // v1.5.44：无法重试时必须清掉坏引用，不能让 fullKey 永远指向不存在的原图
+        if (!dataUrl) {
+          try {
+            if (ph.fullKey === key) delete ph.fullKey;
+            saveState();
+          } catch (e) { }
+          return;
+        }
         PENDING_FULL_RETRY[key] = { ph, key, dataUrl, tries: ((PENDING_FULL_RETRY[key] && PENDING_FULL_RETRY[key].tries) || 0) + 1 };
-        try { delete ph.fullKey; saveState(); } catch (e) { } // 写成功前不声明 fullKey 存在，标注台会安全回退到缩略图，并同步落盘
+        try { if (ph.fullKey === key) delete ph.fullKey; saveState(); } catch (e) { } // 写成功前不声明 fullKey 存在，标注台会安全回退到缩略图，并同步落盘
         photoSaveFailed = true;
         photoSaveDetail = '原图暂存失败，已保留内存副本并自动重试 · 当前标注会先用缩略图';
         refreshStorageWarn();
@@ -7433,15 +7454,28 @@ let measureView = 'home';
       }
       async function retryPendingFullWrites() {
         let left = 0;
+        const isStillThere = ph => !!(ph && (state && state.projects || []).some(p => (p.photos || []).indexOf(ph) >= 0));
         for (const key of Object.keys(PENDING_FULL_RETRY)) {
           const item = PENDING_FULL_RETRY[key];
+          // v1.5.44：照片已删除时直接丢弃待重试项，避免把已删除的原图重新写回 IndexedDB
+          if (!item || !isStillThere(item.ph)) {
+            delete PENDING_FULL_RETRY[key];
+            continue;
+          }
           const blob = dataUrlToBlob(item.dataUrl);
-          if (!blob) { delete PENDING_FULL_RETRY[key]; continue; }
+          if (!blob) {
+            delete PENDING_FULL_RETRY[key];
+            try { if (item.ph.fullKey === key) delete item.ph.fullKey; saveState(); } catch (e) { }
+            continue;
+          }
           try {
             await putFileBlob(key, { name: '原图.jpg', type: blob.type || 'image/jpeg', size: blob.size, blob });
-            if (item.ph) {
-              const stillThere = (state && state.projects || []).some(p => (p.photos || []).indexOf(item.ph) >= 0);
-              if (stillThere) { item.ph.fullKey = key; try { saveState(); } catch (e) { } }
+            // 写入期间照片也可能被删：成功后再校验一次，已删除则立即清掉刚写入的文件
+            if (isStillThere(item.ph)) {
+              item.ph.fullKey = key;
+              try { saveState(); } catch (e) { }
+            } else {
+              try { await delFileBlob(key); } catch (e) { }
             }
             delete PENDING_FULL_RETRY[key];
           } catch (e) { left++; }
@@ -7488,7 +7522,7 @@ let measureView = 'home';
             if ((ph.thumbRetryN || 0) >= THUMB_RETRY_MAX) {
               // v1.5.33：启动迁移若已把内嵌缩略图补写进 IndexedDB（thumbKey 有值且不再保留内嵌 src），清掉陈旧的失败标记
               if (ph.thumbKey && !ph.src) { delete ph.thumbRetry; delete ph.thumbRetryN; saved++; }
-              continue; // 多次仍失败：保留内存/内嵌兜底，不再空转
+              continue; // 多次仍失败：保留内存/内嵌兜底；v1.5.44 不再计入 left，避免 8 秒定时器永久空转
             }
             const dataUrl = PHOTO_THUMB_MEM[ph.id] || (typeof ph.src === 'string' && ph.src.indexOf('data:') === 0 ? ph.src : '');
             const blob = dataUrl ? dataUrlToBlob(dataUrl) : null;
@@ -7513,27 +7547,42 @@ let measureView = 'home';
           if (hasBlockingOverlay()) thumbRetryRenderPending = true;
           else { thumbRetryRenderPending = false; try { renderAll(); } catch (e) { } }
         }
-        const stillPending = syncPhotoWarnFromState();
-        if (left || stillPending) scheduleThumbRetry(8000);
+        syncPhotoWarnFromState();
+        // 只有本轮仍有可重试项才续约；达到上限、仅保留内嵌兜底的照片不再驱动定时器
+        if (left) scheduleThumbRetry(8000);
         return saved;
       }
 
-      // 把一张照片的缩略图存进 IndexedDB（key: thumb_<phId>），ph.src 清空只留 thumbKey
+      // 把一张照片的缩略图存进 IndexedDB（key: thumb_<phId>），成功后再清 ph.src 只留 thumbKey
       function stashPhotoThumb(ph, dataUrl) {
         if (!ph || !dataUrl) return false;
         const key = ph.thumbKey || ('thumb_' + ph.id);
         const blob = dataUrlToBlob(dataUrl);
         PHOTO_THUMB_MEM[ph.id] = dataUrl;
         if (!blob) { ph.src = dataUrl; return false; }
-        ph.thumbKey = key;
-        ph.src = '';
         const rec = { name: 'thumb.jpg', type: blob.type || 'image/jpeg', size: blob.size, blob };
         try {
           Promise.resolve(putFileBlob(key, rec)).then(() => {
-            // 补写成功：清掉待重试标记（期间若已被替换/删除也不影响）
-            try { if (ph.thumbRetry) { delete ph.thumbRetry; delete ph.thumbRetryN; } } catch (e) { }
+            // v1.5.44：异步写完前照片可能已被删除/回滚 —— 已不在当前 state 时立即删除孤儿文件
+            const stillThere = (state.projects || []).some(p => (p.photos || []).indexOf(ph) >= 0);
+            if (!stillThere) {
+              try { delFileBlob(key); } catch (e) { }
+              try { delete PHOTO_THUMB_MEM[ph.id]; } catch (e) { }
+              return;
+            }
+            // 补写成功：切到 thumbKey 并清掉持久化的待重试标记，避免刷新后重复补写
+            ph.thumbKey = key;
+            ph.src = '';
+            try { delete ph.thumbRetry; delete ph.thumbRetryN; } catch (e) { }
+            try { saveState(); } catch (e) { }
             try { syncPhotoWarnFromState(); } catch (e) { }
           }).catch(() => {
+            const stillThere = (state.projects || []).some(p => (p.photos || []).indexOf(ph) >= 0);
+            if (!stillThere) {
+              try { delete PHOTO_THUMB_MEM[ph.id]; } catch (e) { }
+              try { delFileBlob(key); } catch (e) { }
+              return;
+            }
             // IndexedDB 写失败：保留内存缓存并标记待重试，稍后自动补写，不静默丢图
             markThumbRetry(ph, dataUrl);
           });
@@ -7576,6 +7625,8 @@ let measureView = 'home';
                 PHOTO_THUMB_MEM[ph.id] = ph.src;
                 ph.thumbKey = key;
                 ph.src = '';
+                // v1.5.44：迁移成功同时清掉旧的失败重试标记，避免启动后再次无意义补写
+                try { delete ph.thumbRetry; delete ph.thumbRetryN; } catch (e) { }
                 changed++;
               } catch (e) { }
             }
@@ -7868,6 +7919,10 @@ let measureView = 'home';
 
       function commitUploadPhoto(openAnnotAfter) {
         if (uploadIngestBusy) { showToast('照片还在压缩处理，请稍候再保存'); return; }
+        // v1.5.44：先抓本次上传的局部副本，后续异步失败回调不再读会被重开弹窗/下一张照片改写的全局变量
+        const uploadedThumb = pendingUploadedDataUrl || '';
+        const uploadedFull = pendingUploadFull || '';
+        if (!uploadedThumb) { showToast('请先拍照或选择照片'); return; }
         const pid = $('upProject').value;
         const p = state.projects.find(x => x.id === pid);
         if (!p) return showToast('请选择所属项目');
@@ -7876,7 +7931,7 @@ let measureView = 'home';
         const w = Number(numSafe($('upW').value).toFixed(2));
         const h = Number(numSafe($('upH').value).toFixed(2));
         const note = cleanTextValue($('upNote').value, 120);
-        const src = pendingUploadedDataUrl || makeSampleImg(`${space} · ${type}`, w && h ? `${w}m × ${h}m` : '现场留档', '#141416', '#1b1b1d');
+        const src = uploadedThumb;
         const phId = uid('ph');
 
         const prevPhotos = p.photos;
@@ -7890,22 +7945,13 @@ let measureView = 'home';
           width: w,
           height: h,
           annots: [],
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          // v1.5.44：首次落盘先保留内存里的 base64 缩略图，等 IndexedDB 写成功后再切到 thumbKey；首存失败时不产生任何孤儿文件
+          src
         };
-        const fullKey = pendingUploadFull ? ('shot_' + phId) : '';
+        const fullKey = uploadedFull ? ('shot_' + phId) : '';
+        if (fullKey) photoRec.fullKey = fullKey;
         p.photos = Array.isArray(p.photos) ? p.photos.slice() : [];
-        // 缩略图存进 IndexedDB（key: thumb_<phId>），localStorage 里只留 thumbKey 引用
-        stashPhotoThumb(photoRec, src);
-        // 实拍原图（压缩后）存 IndexedDB，卡片与列表只渲染缩略图，避免撑爆 localStorage
-        if (pendingUploadFull && fullKey) {
-          const blob = dataUrlToBlob(pendingUploadFull);
-          if (blob) {
-            photoRec.fullKey = fullKey;
-            putFileBlob(fullKey, { name: `${space || '现场'}.jpg`, type: 'image/jpeg', size: blob.size, blob }).catch(() => {
-              markFullRetry(photoRec, fullKey, pendingUploadFull);
-            });
-          }
-        }
         p.photos.unshift(photoRec);
 
         if (space && !(p.spaces || []).some(s => normSpaceName(s && s.name) === space)) {
@@ -7919,10 +7965,24 @@ let measureView = 'home';
           if (prevSpaces === undefined) { try { delete p.spaces; } catch (e) { p.spaces = undefined; } }
           else p.spaces = prevSpaces;
           try { delete PHOTO_THUMB_MEM[phId]; } catch (e) { }
-          if (fullKey) { try { delete PENDING_FULL_RETRY[fullKey]; } catch (e) { } try { delFileBlob(fullKey); } catch (e) { } }
+          if (fullKey) { try { delete PENDING_FULL_RETRY[fullKey]; } catch (e) { } }
           showToast('照片保存失败：本机存储未写入，已撤销本次上传，请先导出备份后重试');
           return;
         }
+
+        // 状态已成功落盘后才启动二进制写入，失败回滚时不会再出现“删了记录但异步写入又落回来”的孤儿资源
+        stashPhotoThumb(photoRec, uploadedThumb);
+        if (uploadedFull && fullKey) {
+          const blob = dataUrlToBlob(uploadedFull);
+          if (blob) {
+            putFileBlob(fullKey, { name: `${space || '现场'}.jpg`, type: 'image/jpeg', size: blob.size, blob }).catch(() => {
+              markFullRetry(photoRec, fullKey, uploadedFull);
+            });
+          } else {
+            try { if (photoRec.fullKey === fullKey) delete photoRec.fullKey; saveState(); } catch (e) { }
+          }
+        }
+
         closeModal('uploadPhotoModal');
         renderAll();
         showToast('已保存照片');
