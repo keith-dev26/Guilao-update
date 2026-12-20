@@ -3155,6 +3155,7 @@
       <div class="annot-modes">
         <button type="button" class="annot-mode active" data-annot-mode="dim">尺寸</button>
         <button type="button" class="annot-mode" data-annot-mode="text">文本</button>
+        <button type="button" class="annot-mode" data-annot-mode="pan">平移</button>
         <button type="button" class="annot-mode" data-annot-mode="style">样式</button>
       </div>
       <div class="annot-savs">
@@ -3285,9 +3286,11 @@
       }
       const CLOUD_KEY = 'guilao_icloud_snapshot_v1';
       const SNAPSHOT_KEY = 'snapshot_state_v1'; // IndexedDB 里的「本机快照」
+      const APP_VERSION = '1.5.43';
+      // 应用商店页尚未上架：留空并在按钮处明确引导，不再跳转到占位链接或商店首页
       const APP_STORE_CONFIG = {
-        iosUrl: 'https://apps.apple.com/cn/app/id0000000000',
-        androidUrl: 'https://app.mi.com/',
+        iosUrl: '',
+        androidUrl: '',
         xhsHandle: '@木作研究设'
       };
       const STATUS_LIST = ['初步尺寸', '复尺深化', '已下单', '已完工'];
@@ -3302,13 +3305,14 @@
       const LEGACY_PHOTO_TYPE = '标注图';
 
       function makeSampleImg(label, sub, bg1, bg2) {
+        const xe = v => String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
-          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${xe(bg1)}"/><stop offset="100%" stop-color="${xe(bg2)}"/></linearGradient></defs>
           <rect width="480" height="360" fill="url(#g)"/>
           <rect x="34" y="34" width="412" height="292" rx="14" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="8 6"/>
           <line x1="34" y1="278" x2="446" y2="278" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
-          <text x="240" y="162" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="700" font-family="sans-serif">${label}</text>
-          <text x="240" y="198" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="16" font-family="sans-serif">${sub}</text>
+          <text x="240" y="162" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="700" font-family="sans-serif">${xe(label)}</text>
+          <text x="240" y="198" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="16" font-family="sans-serif">${xe(sub)}</text>
         </svg>`;
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
@@ -3351,7 +3355,7 @@
         zen: {
           // v1.5.39：新装用户累计功德从 0 起算（旧存档已有功德值保持不变）
           merit: 0,
-          incenseCount: 6,
+          incenseCount: 0,
           burnEndAt: 0,
           burnDurationMs: 180000,
           wishTarget: '客户改图',
@@ -3369,6 +3373,7 @@
         projects: [
           {
             id: 'p1',
+            isDemo: true,
             name: '梅溪湖 · 周先生雅居',
             stage: '复尺深化',
             ym: '2026-12',
@@ -3405,6 +3410,7 @@
           },
           {
             id: 'p2',
+            isDemo: true,
             name: '建发养云 · 李女士新居',
             stage: '初步尺寸',
             ym: '2026-11',
@@ -3644,7 +3650,7 @@
         }
         const fb = String(fallback == null ? '' : fallback).trim();
         if (YM_PATTERN.test(fb)) return fb;
-        try { if (typeof CUR_YM === 'string' && YM_PATTERN.test(CUR_YM)) return CUR_YM; } catch (e) { }
+        try { if (YM_PATTERN.test(nowYm())) return nowYm(); } catch (e) { }
         return todayKey().slice(0, 7);
       }
       // v1.5.34：空间名轻量归一（去零宽/控制字符、折叠空白、首尾 trim）—— 详情空间去重、照片空间字段与缩略图前缀均走同一入口
@@ -3756,7 +3762,7 @@
           }, {});
           merged.projects = cleanList(Array.isArray(parsed.projects) ? parsed.projects : def.projects).map(rawP => {
             const p = cleanObj(rawP);
-            const safeYm = normYm(p.ym, CUR_YM);
+            const safeYm = normYm(p.ym, nowYm());
             // 老项目只有合并串 customer（或姓名/电话里粘着分隔符、括号备注）→ 补齐/清洗 customerName、customerPhone，并重建 customer
             const cust = normalizeProjectCustomer(p);
             const areaFixed = (p.manualArea != null && p.manualArea !== '') ? numSafe(p.manualArea) : 0;
@@ -3789,7 +3795,25 @@
                 note: cleanTextValue(ph.note, 120),
                 width: numSafe(ph.width),
                 height: numSafe(ph.height),
-                annots: Array.isArray(ph.annots) ? ph.annots.filter(a => a && typeof a === 'object') : []
+                annots: Array.isArray(ph.annots) ? ph.annots.filter(a => a && typeof a === 'object' && !Array.isArray(a)).map(a => {
+                  // v1.5.43：归一旧标注 —— 下线单位 km 迁移为 mm，坐标钳制 0~1，字号/线宽回合法值
+                  const c = Object.assign({}, a);
+                  const cl01 = v => { const n = Number(v); return isFinite(n) ? Math.max(0, Math.min(1, n)) : 0; };
+                  c.kind = c.kind === 'text' ? 'text' : 'line';
+                  c.x1 = cl01(c.x1); c.y1 = cl01(c.y1); c.x2 = cl01(c.x2); c.y2 = cl01(c.y2);
+                  c.x = cl01(c.x); c.y = cl01(c.y);
+                  c.val = c.val == null ? '' : String(c.val).slice(0, 40);
+                  c.note = c.note == null ? '' : String(c.note).slice(0, 120);
+                  if (c.kind === 'line') {
+                    c.unit = (c.unit === 'km' || !c.unit) ? 'mm' : (['mm', 'cm', 'm'].indexOf(c.unit) >= 0 ? c.unit : 'mm');
+                    c.lw = Math.max(0.6, Math.min(8, Number(c.lw) || 1.2));
+                  } else {
+                    c.lw = Math.max(0.6, Math.min(8, Number(c.lw) || 1.2));
+                    c.fs = Math.max(0.02, Math.min(0.2, Number(c.fs) || 0.066));
+                  }
+                  c.fs = Math.max(0.02, Math.min(0.2, Number(c.fs) || 0.066));
+                  return c;
+                }) : []
               })),
               files: cleanList(p.files),
               memos: cleanList(p.memos),
@@ -3811,7 +3835,8 @@
             if (folderSet.indexOf(nm) === -1) folderSet.push(nm);
           };
           (Array.isArray(merged.photoFolders) ? merged.photoFolders : []).forEach(pushFolder);
-          DEFAULT_PHOTO_FOLDERS.forEach(pushFolder);
+          // v1.5.43：只有完全没有文件夹配置时才补默认项，避免用户把「现场照片」改名后每次重开又被塞回来
+          if (!folderSet.length) DEFAULT_PHOTO_FOLDERS.forEach(pushFolder);
           merged.projects.forEach(p => {
             (p.photos || []).forEach(ph => {
               if (ph.type === LEGACY_PHOTO_TYPE || !ph.type) ph.type = '现场照片';
@@ -3823,14 +3848,19 @@
           merged.voiceSpeed = merged.voiceSpeed === 'fast' ? 'fast' : 'normal';
           return merged;
         } catch (e) {
-          return DEFAULT_STATE();
+          // v1.5.43：交给 loadState 统一做损坏存档备份与告警，避免静默回退默认状态
+          throw e;
         }
       }
 
+      const CORRUPT_BACKUP_KEY = STORAGE_KEY + '_corrupt_backup';
+      let stateLoadCorruptWarn = false;
+      let stateLoadCorruptMsg = '';
       function loadState() {
+        let raw = null;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+        if (!raw) return DEFAULT_STATE();
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return DEFAULT_STATE();
           const parsed = JSON.parse(raw);
           const norm = normalizeState(parsed);
           // v1.5.42：首次加载完成 whoAsked 迁移 / 跨天归零后立即落盘，避免刷新又回到旧结构
@@ -3849,22 +3879,35 @@
           } catch (e) { }
           return norm;
         } catch (e) {
-          return DEFAULT_STATE();
+          // v1.5.43：不再静默回退默认状态 —— 先保留原始损坏存档，再以安全状态启动并常驻告警，避免下一次保存把原始数据覆盖掉
+          try { if (raw) localStorage.setItem(CORRUPT_BACKUP_KEY, raw); } catch (_) { }
+          stateLoadCorruptWarn = true;
+          stateLoadCorruptMsg = '本地存档读取异常，已保留原始副本（' + CORRUPT_BACKUP_KEY + '）；当前以新装状态打开，请先导出备份或联系支持';
+          const fallback = DEFAULT_STATE();
+          // 立刻写入一份干净存档，避免每次启动都读到坏数据；原始内容仍完整保留在备份键
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback)); } catch (_) { }
+          return fallback;
         }
       }
 
-      // 当前年月（不再硬编码，跨年自动跟上）
+      // 当前年月（v1.5.43：运行时按需计算，App 长期驻留跨月/跨年也能跟上）
+      function nowYear() { return new Date().getFullYear(); }
+      function nowYm() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
       const NOW_DATE = new Date();
       const CUR_YEAR = NOW_DATE.getFullYear();
       const CUR_MONTH = String(NOW_DATE.getMonth() + 1).padStart(2, '0');
       const CUR_YM = `${CUR_YEAR}-${CUR_MONTH}`;
       function ymRangeYearsBack(fromBack, toForward) {
         const arr = [];
-        for (let y = CUR_YEAR - fromBack; y <= CUR_YEAR + toForward; y++) arr.push(String(y));
+        const baseY = nowYear();
+        for (let y = baseY - fromBack; y <= baseY + toForward; y++) arr.push(String(y));
         return arr;
       }
       function ymLabel(ym) {
-        const parts = String(ym || CUR_YM).split('-');
+        const parts = String(ym || nowYm()).split('-');
         return `${parts[0]}年 ${Number(parts[1])}月 ▾`;
       }
 
@@ -3984,6 +4027,11 @@
           const wt = $('storageWarnText');
           if (!w) return;
           if (stateSaveFailed) { w.classList.add('show'); return; }
+          if (stateLoadCorruptWarn) {
+            if (wt) wt.textContent = stateLoadCorruptMsg || '本地存档读取异常，已保留原始副本';
+            w.classList.add('show');
+            return;
+          }
           if (photoSaveFailed) {
             if (wt) wt.textContent = photoSaveDetail || '有缩略图暂未写入本机 · 已保留内存缓存，稍后自动重试';
             w.classList.add('show');
@@ -4048,6 +4096,8 @@
       }
       function closeModalEl(el) {
         if (!el || !el.classList.contains('open') || el.classList.contains('closing')) return;
+        // v1.5.43：数值弹窗被遮罩/返回键关闭时，撤销本次刚创建的草稿标注，避免空“文字/未填尺寸”落库
+        if (el.id === 'annotValModal') { try { cancelAnnotDraftIfAny(); } catch (e) { } }
         el.classList.add('closing');
         clearTimeout(el._closeT);
         el._closeT = setTimeout(() => {
@@ -4469,7 +4519,7 @@
         const c = p.cost || {};
         const ratio = Number(state.prices.expandRatio) || 3.2;
         const yieldA = Number(state.prices.sheetYieldArea) || 2.4;
-        const estSheets = Math.max(1, Math.ceil((area * ratio) / yieldA));
+        const estSheets = area > 0 ? Math.max(1, Math.ceil((area * ratio) / yieldA)) : 0;
         const boardCost = (c.boards || []).reduce((sum, b) => sum + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
         const totalSheets = (c.boards || []).reduce((sum, b) => sum + (Number(b.qty) || 0), 0) || estSheets;
         const laborCost = totalSheets * (Number(c.laborPerSheet ?? state.prices.laborPerSheet) || 0);
@@ -4532,7 +4582,7 @@
           $('monthPickerBtn').classList.toggle('active', selectedMonth !== '全部');
         }
         if ($('resetYmBtn')) {
-          $('resetYmBtn').style.display = (selectedYear !== String(CUR_YEAR) || selectedMonth !== '全部') ? 'inline-flex' : 'none';
+          $('resetYmBtn').style.display = (selectedYear !== String(nowYear()) || selectedMonth !== '全部') ? 'inline-flex' : 'none';
         }
       }
 
@@ -4640,36 +4690,36 @@
                     <article class="project-card glass" data-card-pid="${escapeHtml(p.id)}">
                       <div class="card-top">
                         <div>
-                          <h3 class="card-name" data-detail="${p.id}">${escapeHtml(p.name)}</h3>
+                          <h3 class="card-name" data-detail="${escapeHtml(p.id)}">${escapeHtml(p.name)}</h3>
                           <div class="card-date">${escapeHtml(normYm(p.ym))} · ${escapeHtml(p.customer || '未填客户')}</div>
                         </div>
-                        <span class="status-tag st-${escapeHtml(p.stage)}">${escapeHtml(p.stage)}</span>
+                        <span class="status-tag st-${escapeHtml(p.stage)}">${escapeHtml(p.stage)}</span>${p.isDemo ? '<span class="mini-pill" style="margin-left:6px;">演示</span>' : ''}
                       </div>
                       <div class="card-sub"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>${escapeHtml(p.address || '未填地址')}</div>
                       <div class="folder-pills">
-                        <button type="button" class="mini-pill fld ${curFolder === '全部' ? 'active' : ''}" data-pid="${p.id}" data-pfolder="全部">全部照片</button>
-                        ${cardFolders.map(f => `<button type="button" class="mini-pill fld ${curFolder === f ? 'active' : ''}" data-pid="${p.id}" data-pfolder="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('')}
-                        <button type="button" class="mini-pill folder-new" data-pfolder-new="${p.id}">＋ 文件夹</button>
+                        <button type="button" class="mini-pill fld ${curFolder === '全部' ? 'active' : ''}" data-pid="${escapeHtml(p.id)}" data-pfolder="全部">全部照片</button>
+                        ${cardFolders.map(f => `<button type="button" class="mini-pill fld ${curFolder === f ? 'active' : ''}" data-pid="${escapeHtml(p.id)}" data-pfolder="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('')}
+                        <button type="button" class="mini-pill folder-new" data-pfolder-new="${escapeHtml(p.id)}">＋ 文件夹</button>
                       </div>
                       <div class="photo-strip">
                         ${filteredPhotos.length === 0 ? ((p.photos || []).length === 0
           ? `<div class="photo-empty-hint">还没有照片，点下方「＋ 传图/标注」添加</div>`
-          : `<div class="photo-empty-hint">当前筛选下没有照片 <button type="button" class="link-btn" data-card-clear="${p.id}">重置筛选</button></div>`) : ''}
+          : `<div class="photo-empty-hint">当前筛选下没有照片 <button type="button" class="link-btn" data-card-clear="${escapeHtml(p.id)}">重置筛选</button></div>`) : ''}
                         ${photos.map(ph => `
-                          <div class="photo-thumb" data-annot-ph="${p.id}::${ph.id}">
-                            <img loading="lazy" decoding="async" src="${thumbSrc(ph)}" alt="${escapeHtml(ph.space)}" onerror="this.src='${makeSampleImg(ph.space || '照片', ph.type || '', '#141416', '#1b1b1d')}'" />
+                          <div class="photo-thumb" data-annot-ph="${escapeHtml(p.id)}::${escapeHtml(ph.id)}">
+                            <img loading="lazy" decoding="async" src="${escapeHtml(thumbSrc(ph))}" alt="${escapeHtml(ph.space)}" data-fallback-src="${escapeHtml(makeSampleImg(ph.space || '照片', ph.type || '', '#141416', '#1b1b1d'))}" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc||''" />
                             <span class="photo-type-badge pt-${escapeHtml(normPhotoFolder(ph.type))}">${escapeHtml(normPhotoFolder(ph.type))}</span>
                             ${(ph.annots && ph.annots.length) ? `<span class="annot-badge">✎ ${ph.annots.length}</span>` : ''}
                             <div class="photo-cap">${escapeHtml(ph.space || '')} ${escapeHtml(ph.note || '')}</div>
                           </div>
                         `).join('')}
-                        <button type="button" class="photo-add" data-upload-pid="${p.id}">
+                        <button type="button" class="photo-add" data-upload-pid="${escapeHtml(p.id)}">
                           <span>＋</span>
                           <span>传图/标注</span>
                         </button>
                       </div>
                       ${(morePhotos > 0 || (cardExpanded && filteredPhotos.length > CARD_PHOTO_LIMIT)) ? `
-                        <button type="button" class="photo-more-btn" data-photo-more="${p.id}">
+                        <button type="button" class="photo-more-btn" data-photo-more="${escapeHtml(p.id)}">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${cardExpanded ? 'M6.5 14.5 12 9l5.5 5.5' : 'M6.5 9.5 12 15l5.5-5.5'}"/></svg>
                           <span>${cardExpanded ? '收起照片' : `查看更多照片 · 共 ${filteredPhotos.length} 张`}</span>
                         </button>
@@ -4684,12 +4734,12 @@
                                 <div class="file-meta">${f.hasData ? formatSize(f.size) || '本机文件' : '历史记录 · 无原始文件'}</div>
                               </div>
                             </div>
-                            <button type="button" class="btn sm" data-open-file="${p.id}::${f.id}">打开</button>
+                            <button type="button" class="btn sm" data-open-file="${escapeHtml(p.id)}::${escapeHtml(f.id)}">打开</button>
                           </div>
                         `).join('') : `<div style="font-size:11.5px; color:var(--text-muted);">暂无图纸文件，可在下方“添加图纸/文件”导入</div>`}
                       </div>
                       <div class="card-footer-bar">
-                        <button type="button" class="link-btn" data-detail="${p.id}" style="margin-left:auto;">进入详情 →</button>
+                        <button type="button" class="link-btn" data-detail="${escapeHtml(p.id)}" style="margin-left:auto;">进入详情 →</button>
                       </div>
                     </article>
                   `;
@@ -4794,8 +4844,10 @@
           renderDetailModal._delArm = 0;
           renderDetailModal._delPid = pid;
         } catch (e) { }
+        const prevPid = activeDetailId;
         activeDetailId = pid;
         if (tab) activeDetailTab = tab;
+        else if (prevPid !== pid) activeDetailTab = 'overview';
         renderDetailModal();
         openModal('detailModal');
       }
@@ -4863,7 +4915,7 @@
                     </div>
                   </div>
                   <div class="row-flex" style="gap:6px;">
-                    <button type="button" class="btn sm soft" data-open-file="${p.id}::${f.id}">打开</button>
+                    <button type="button" class="btn sm soft" data-open-file="${escapeHtml(p.id)}::${escapeHtml(f.id)}">打开</button>
                     <button type="button" class="btn sm danger" data-del-file="${p.id}::${f.id}">删</button>
                   </div>
                 </div>
@@ -4940,6 +4992,10 @@
         }
 
         on('dtSaveInfoBtn', 'click', () => {
+          const prevInfo = {
+            stage: p.stage, manualArea: p.manualArea, customerName: p.customerName,
+            customerPhone: p.customerPhone, customer: p.customer, address: p.address
+          };
           p.stage = $('dtStage').value;
           const aRaw = cleanNumericStr($('dtArea').value);
           const aVal = parseFloat(aRaw);
@@ -4951,7 +5007,11 @@
           p.customerPhone = dSplit.phone || dPhone.replace(/\s+/g, '');
           p.customer = joinCustomer(p.customerName, p.customerPhone);
           p.address = cleanTextValue($('dtAddress').value, 120);
-          saveState();
+          if (!saveState()) {
+            Object.assign(p, prevInfo);
+            showToast('项目信息保存失败，未写入本机；输入内容仍在，请先导出备份后重试');
+            return;
+          }
           renderDetailModal();
           refreshListUnderModal();
           showToast('已保存项目信息');
@@ -4976,13 +5036,19 @@
           clearTimeout(renderDetailModal._delT);
           renderDetailModal._delArm = 0;
           // 删项目时把它名下的照片缩略图 / 原图 / 图纸文件一并从 IndexedDB 清掉，避免残留占空间
-          const doomed = state.projects.filter(x => x.id === p.id);
-          state.projects = state.projects.filter(x => x.id !== p.id);
-          // 清掉该项目的筛选/展开字典与内存缩略图缓存
+          const prevProjects = state.projects;
+          const doomed = prevProjects.filter(x => x.id === p.id);
+          state.projects = prevProjects.filter(x => x.id !== p.id);
+          if (!saveState()) {
+            // v1.5.43：写盘失败必须回滚并保留二进制资源，防止“项目又冒出来但照片全没了”
+            state.projects = prevProjects;
+            showToast('删除未保存：本机存储写入异常，项目与照片保持不变，请先导出备份');
+            return;
+          }
+          // 成功落盘后再清掉该项目的筛选/展开字典与二进制资源
           try { delete cardPhotoExpanded[p.id]; } catch (e) { }
           try { if (typeof cardFolderFilter === 'object' && cardFolderFilter) { delete cardFolderFilter[p.id]; } } catch (e) { }
           doomed.forEach(dp => (dp.photos || []).forEach(ph => { try { delete PHOTO_THUMB_MEM[ph.id]; } catch (e) { } }));
-          saveState();
           doomed.forEach(dp => {
             (dp.photos || []).forEach(ph => { try { deletePhotoAssets(ph); } catch (e) { } });
             (dp.files || []).forEach(f => { try { if (f && f.id) delFileBlob(f.id); } catch (e) { } });
@@ -5016,8 +5082,13 @@
           p.memos = p.memos || [];
           const now = new Date();
           const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          p.memos.unshift({ id: uid('m'), time: ts, text: txt });
-          saveState();
+          const memoRec = { id: uid('m'), time: ts, text: txt };
+          p.memos.unshift(memoRec);
+          if (!saveState()) {
+            p.memos = p.memos.filter(m => m !== memoRec);
+            showToast('备忘保存失败，未写入本机；请先导出备份后重试');
+            return;
+          }
           renderDetailModal();
         });
       }
@@ -5034,15 +5105,17 @@ let measureView = 'home';
       }
 
       function measureDimOfProject(p) {
-        let last = '';
-        (p.photos || []).forEach(ph => {
-          (ph.annots || []).forEach(it => {
-            const t = measureDimText(it);
-            if (t) last = t;
-          });
-        });
-        if (last) return last;
+        // v1.5.43：照片数组最新在前；从最新照片开始找，避免卡片“当前尺寸”取到最旧照片的旧标注
         const phs = p.photos || [];
+        for (let pi = 0; pi < phs.length; pi++) {
+          const anns = (phs[pi] && phs[pi].annots) || [];
+          let last = '';
+          for (let ai = 0; ai < anns.length; ai++) {
+            const t = measureDimText(anns[ai]);
+            if (t) last = t;
+          }
+          if (last) return last;
+        }
         for (let i = 0; i < phs.length; i++) {
           const w = Number((phs[i] || {}).width) || 0;
           if (w > 0) return Math.round(w * 1000) + 'mm';
@@ -5063,7 +5136,7 @@ let measureView = 'home';
         const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
         // 仅当已有筛选属于当前页面时才回显，否则从当前年月起步
         const sameScope = measureYmFilter && measureYmScope === measureView;
-        const curParts = (sameScope ? measureYmFilter : CUR_YM).split('-');
+        const curParts = (sameScope ? measureYmFilter : nowYm()).split('-');
         const scopeNow = measureView === 'photos' ? 'photos' : 'home';
         openWheel(
           '筛选年月',
@@ -5185,10 +5258,10 @@ let measureView = 'home';
           const thumb = lead ? thumbSrc(lead, p.name || '项目', '暂无现场照片') : makeSampleImg(p.name || '项目', '暂无现场照片', '#e4e6eb', '#cfd3db');
           const dim = measureDimOfProject(p);
           return `
-            <article class="hm-proj" data-hm-proj="${p.id}">
-              <div class="hm-proj-thumb"><img src="${thumb}" alt="" /></div>
+            <article class="hm-proj" data-hm-proj="${escapeHtml(p.id)}">
+              <div class="hm-proj-thumb"><img src="${escapeHtml(thumb)}" alt="" data-fallback-src="${escapeHtml(makeSampleImg(p.name || '项目', '暂无现场照片', '#e4e6eb', '#cfd3db'))}" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc||''" /></div>
               <div class="hm-proj-info">
-                <div class="hm-proj-name">${escapeHtml(p.name)}</div>
+                <div class="hm-proj-name">${escapeHtml(p.name)}${p.isDemo ? ' <span class="mini-pill" style="vertical-align:middle;">演示</span>' : ''}</div>
                 <div class="hm-proj-sub">${escapeHtml(measureLeadOfProject(p))}</div>
                 <div class="hm-proj-dim">${dim ? `当前尺寸 ${escapeHtml(dim)}` : '当前尺寸 待测量'}</div>
               </div>
@@ -5273,9 +5346,14 @@ let measureView = 'home';
         arr.forEach(x => { if (uniq.indexOf(x) === -1) uniq.push(x); });
         return uniq.length ? uniq : [...DEFAULT_PHOTO_FOLDERS];
       }
+      // v1.5.43：归类兜底文件夹必须真实存在于当前文件夹列表（默认分类被改名/删除时不再硬编码落进“幽灵文件夹”）
+      function fallbackPhotoFolder() {
+        const list = photoFolderList();
+        return list.indexOf('现场照片') >= 0 ? '现场照片' : (list[0] || '现场照片');
+      }
       function savePhotoFolders(list) {
         state.photoFolders = list.length ? list : [...DEFAULT_PHOTO_FOLDERS];
-        saveState();
+        return saveState();
       }
       function folderPhotoCount(name) {
         let n = 0;
@@ -5288,7 +5366,15 @@ let measureView = 'home';
         if (!nm) { showToast('请输入文件夹名字'); return ''; }
         if (nm === LEGACY_PHOTO_TYPE) { showToast('这个分类已经下线了'); return ''; }
         const list = photoFolderList();
-        if (list.indexOf(nm) === -1) { list.push(nm); savePhotoFolders(list); }
+        if (list.indexOf(nm) === -1) {
+          const prevFolders = Array.isArray(state.photoFolders) ? state.photoFolders.slice() : null;
+          list.push(nm);
+          if (!savePhotoFolders(list)) {
+            if (prevFolders) state.photoFolders = prevFolders; else delete state.photoFolders;
+            showToast('文件夹保存失败，请先导出备份后重试');
+            return '';
+          }
+        }
         return nm;
       }
       function renamePhotoFolder(oldName, newName) {
@@ -5299,36 +5385,68 @@ let measureView = 'home';
         const list = photoFolderList();
         if (list.indexOf(nm) >= 0) { showToast('已有同名文件夹'); return false; }
         const idx = list.indexOf(oldNm);
-        if (idx >= 0) list[idx] = nm;
-        savePhotoFolders(list);
-        state.projects.forEach(p => (p.photos || []).forEach(ph => { if ((ph.type || '现场照片') === oldNm) ph.type = nm; }));
+        if (idx < 0) { showToast('文件夹不存在'); return false; }
+        const prevFolders = Array.isArray(state.photoFolders) ? state.photoFolders.slice() : null;
+        const moved = [];
+        list[idx] = nm;
+        state.photoFolders = list;
+        state.projects.forEach(p => (p.photos || []).forEach(ph => { if ((ph.type || '现场照片') === oldNm) { moved.push(ph); ph.type = nm; } }));
+        const prevMeasure = measureTypeFilter;
         if (measureTypeFilter === oldNm) measureTypeFilter = nm;
-        Object.keys(cardFolderFilter).forEach(k => { if (cardFolderFilter[k] === oldNm) cardFolderFilter[k] = nm; });
-        saveState();
+        const prevCardFilters = {};
+        Object.keys(cardFolderFilter).forEach(k => { if (cardFolderFilter[k] === oldNm) { prevCardFilters[k] = cardFolderFilter[k]; cardFolderFilter[k] = nm; } });
+        if (!saveState()) {
+          if (prevFolders) state.photoFolders = prevFolders; else delete state.photoFolders;
+          moved.forEach(ph => { ph.type = oldNm; });
+          measureTypeFilter = prevMeasure;
+          Object.keys(prevCardFilters).forEach(k => { cardFolderFilter[k] = prevCardFilters[k]; });
+          return false;
+        }
         renderAll();
         return true;
       }
       function deletePhotoFolder(name) {
-        const list = photoFolderList().filter(x => x !== name);
-        savePhotoFolders(list);
-        state.projects.forEach(p => (p.photos || []).forEach(ph => { if ((ph.type || '现场照片') === name) ph.type = '现场照片'; }));
+        if (name === '现场照片') {
+          showToast('「现场照片」是默认分类，不能删除；可长按改名，或先把照片移到其他文件夹');
+          return false;
+        }
+        const currentList = photoFolderList();
+        if (currentList.indexOf(name) < 0) { showToast('文件夹不存在'); return false; }
+        if (currentList.length <= 1) { showToast('至少要留一个文件夹'); return false; }
+        const target = fallbackPhotoFolder();
+        const prevFolders = Array.isArray(state.photoFolders) ? state.photoFolders.slice() : null;
+        const moved = [];
+        const nextList = currentList.filter(x => x !== name);
+        state.photoFolders = nextList;
+        state.projects.forEach(p => (p.photos || []).forEach(ph => { if ((ph.type || '现场照片') === name) { moved.push({ ph, prev: ph.type }); ph.type = target; } }));
+        const prevMeasure = measureTypeFilter;
         if (measureTypeFilter === name) measureTypeFilter = '全部';
-        Object.keys(cardFolderFilter).forEach(k => { if (cardFolderFilter[k] === name) cardFolderFilter[k] = '全部'; });
-        saveState();
+        const prevCardFilters = {};
+        Object.keys(cardFolderFilter).forEach(k => { if (cardFolderFilter[k] === name) { prevCardFilters[k] = cardFolderFilter[k]; cardFolderFilter[k] = '全部'; } });
+        if (!saveState()) {
+          if (prevFolders) state.photoFolders = prevFolders; else delete state.photoFolders;
+          moved.forEach(x => { x.ph.type = x.prev; });
+          measureTypeFilter = prevMeasure;
+          Object.keys(prevCardFilters).forEach(k => { cardFolderFilter[k] = prevCardFilters[k]; });
+          return false;
+        }
         renderAll();
-        showToast('已删除文件夹，夹内照片移回「现场照片」');
+        showToast('已删除文件夹，夹内照片移回「' + target + '」');
+        return true;
       }
       function setPhotoFolder(pid, phid, folder) {
         const p = state.projects.find(x => x.id === pid);
         const ph = p && (p.photos || []).find(x => x.id === phid);
-        if (!ph) return;
-        // v1.5.36：先走 normFolderName，空或已下线分类（LEGACY_PHOTO_TYPE）回落「现场照片」，与筛选 / 目录键保持同一口径
+        if (!ph) return false;
+        // v1.5.43：先走 normFolderName，空或已下线分类回落当前真实存在的默认文件夹，避免落入幽灵分类
         let nm = normFolderName(folder);
-        if (!nm || nm === LEGACY_PHOTO_TYPE) nm = '现场照片';
+        if (!nm || nm === LEGACY_PHOTO_TYPE) nm = fallbackPhotoFolder();
+        const prev = ph.type;
         ph.type = nm;
-        saveState();
+        if (!saveState()) { ph.type = prev; showToast('归类保存失败，请先导出备份后重试'); return false; }
         renderAll();
         showToast('已归类到「' + nm + '」');
+        return true;
       }
       // 长按（手机触屏 / 鼠标按住）通用绑定
       function bindLongPress(el, cb, ms) {
@@ -5438,6 +5556,7 @@ let measureView = 'home';
             }
             clearTimeout(openFolderManager._t);
             delArm = 0;
+            if (name === '现场照片') { showToast('「现场照片」是默认分类，不能删除；可长按改名'); return; }
             if (photoFolderList().length <= 1) { showToast('至少要留一个文件夹'); return; }
             closeModal('folderModal');
             deletePhotoFolder(name);
@@ -5490,8 +5609,13 @@ let measureView = 'home';
         const ph = (p.photos || []).find(x => x.id === phid);
         if (!ph) return false;
         const fullKey = ph.fullKey;
+        const prevPhotos = p.photos;
         p.photos = (p.photos || []).filter(x => x.id !== phid);
-        saveState();
+        if (!saveState()) {
+          p.photos = prevPhotos;
+          showToast('删除未保存：本机存储写入异常，照片保持不变，请先导出备份');
+          return false;
+        }
         deletePhotoAssets(ph);
         renderAll();
         return true;
@@ -5507,7 +5631,7 @@ let measureView = 'home';
         const body = $('photoActionBody');
         body.innerHTML = `
           <div class="item-row" style="display:flex; flex-direction:row; align-items:center; gap:12px;">
-            <img src="${thumbSrc(ph)}" alt="" style="width:74px; height:74px; object-fit:cover; border-radius:14px; border:1px solid var(--glass-border-subtle); flex:0 0 auto;" />
+            <img src="${escapeHtml(thumbSrc(ph))}" alt="" style="width:74px; height:74px; object-fit:cover; border-radius:14px; border:1px solid var(--glass-border-subtle); flex:0 0 auto;" />
             <div style="min-width:0; font-size:12px; color:var(--text-secondary); line-height:1.55;">
               <div style="font-weight:700; color:var(--text-primary); font-size:13.5px;">${escapeHtml(ph.space || '未命名空间')}</div>
               <div>${escapeHtml(ph.type || '现场照片')}</div>
@@ -5608,7 +5732,7 @@ let measureView = 'home';
                 <div class="mg-grid">
                   ${g.photos.map(ph => `
                     <div class="mg-thumb" data-open-annot="${ph.projectId}::${ph.id}">
-                      <img loading="lazy" decoding="async" src="${thumbSrc(ph)}" alt="${escapeHtml(ph.space || '')}" onerror="this.src='${makeSampleImg(ph.space || '照片', ph.type || '', '#141416', '#1b1b1d')}'" />
+                      <img loading="lazy" decoding="async" src="${escapeHtml(thumbSrc(ph))}" alt="${escapeHtml(ph.space || '')}" data-fallback-src="${escapeHtml(makeSampleImg(ph.space || '照片', ph.type || '', '#141416', '#1b1b1d'))}" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc||''" />
                       <span class="photo-type-badge pt-${escapeHtml(normPhotoFolder(ph.type))}">${escapeHtml(normPhotoFolder(ph.type))}</span>
                       ${(ph.annots && ph.annots.length) ? `<span class="annot-badge">✎ ${ph.annots.length}</span>` : ''}
                     </div>
@@ -6270,7 +6394,7 @@ let measureView = 'home';
         const area = Number(qc.projArea) || 0;
         const ratio = Number(state.prices.expandRatio) || 3.2;
         const yieldA = Number(state.prices.sheetYieldArea) || 2.4;
-        const estSheets = Math.max(1, Math.ceil((area * ratio) / yieldA));
+        const estSheets = area > 0 ? Math.max(1, Math.ceil((area * ratio) / yieldA)) : 0;
         const boardTotal = (Number(qc.boardSheets) || 0) * (Number(qc.boardPrice) || 0);
         const laborTotal = (Number(qc.boardSheets) || 0) * (Number(qc.laborPerSheet) || 0);
         const designTotal = qc.designMode === 'flat' ? (Number(qc.designRate) || 0) : area * (Number(qc.designRate) || 0);
@@ -6361,7 +6485,7 @@ let measureView = 'home';
         on('qcArea', 'input', e => {
           qc.projArea = numSafe(e.target.value);
           const t = calcTotals();
-          qc.boardSheets = Math.max(1, Math.ceil((qc.projArea * t.ratio) / ((Number(state.prices.sheetYieldArea) || 2.4))));
+          qc.boardSheets = qc.projArea > 0 ? Math.max(1, Math.ceil((qc.projArea * t.ratio) / ((Number(state.prices.sheetYieldArea) || 2.4)))) : 0;
           const sh = $('qcSheets');
           if (sh && document.activeElement !== sh) sh.value = qc.boardSheets;
           saveState();
@@ -6498,10 +6622,10 @@ let measureView = 'home';
             <div class="item-row">
               <div class="row-flex" style="justify-content:space-between;">
                 <div>
-                  <div style="font-weight:700;">去评分</div>
-                  <div class="card-date">鼓励一下</div>
+                  <div style="font-weight:700;">内测反馈</div>
+                  <div class="card-date">应用商店暂未上架，欢迎找小红书反馈</div>
                 </div>
-                <button type="button" class="btn sm soft" id="rateAppBtn">前往商店</button>
+                <button type="button" class="btn sm soft" id="rateAppBtn">去反馈</button>
               </div>
             </div>
             <div class="item-row">
@@ -6528,7 +6652,7 @@ let measureView = 'home';
             </div>
           </div>
 
-          <div style="text-align:center; color:var(--text-3, var(--muted, #8a8a8e)); font-size:calc(11.5px * var(--fs-scale)); margin:20px 0 6px; letter-spacing:.03em;">柜佬工作台 v1.0.0</div>
+          <div style="text-align:center; color:var(--text-3, var(--muted, #8a8a8e)); font-size:calc(11.5px * var(--fs-scale)); margin:20px 0 6px; letter-spacing:.03em;">柜佬工作台 v${APP_VERSION}</div>
         `;
 
         on('openThemeModalBtn', 'click', () => { syncThemeModal(); openModal('themeModal'); });
@@ -6599,18 +6723,15 @@ let measureView = 'home';
         });
 
         // 本机快照：整份 state 存进 IndexedDB（不占 localStorage，也不上传云端）
-        on('icloudUploadBtn', 'click', () => {
+        on('icloudUploadBtn', 'click', async () => {
           try {
-            const json = JSON.stringify(state);
-            const blob = new Blob([json], { type: 'application/json' });
-            putFileBlob(SNAPSHOT_KEY, { name: 'snapshot.json', type: 'application/json', size: blob.size, blob }).then(() => {
-              state.lastCloudSync = new Date().toLocaleString('zh-CN');
-              saveState();
-              renderSettings();
-              showToast('已保存本机快照（' + formatSize(blob.size) + '）');
-            }).catch(() => showToast('快照保存失败'));
+            const size = await saveFullSnapshot();
+            state.lastCloudSync = new Date().toLocaleString('zh-CN');
+            saveState();
+            renderSettings();
+            showToast('已保存本机快照（含照片与图纸，' + formatSize(size) + '）');
           } catch (e) {
-            showToast('快照保存失败');
+            showToast('快照保存失败：本机存储空间不足或写入异常，原快照保持不变', 3600);
           }
         });
 
@@ -6632,13 +6753,17 @@ let measureView = 'home';
               } catch (e) { parsed = null; }
             }
             if (!parsed) return showToast('暂无可恢复的本机快照');
-            await applyStateSnapshot(parsed);
-            showToast('已恢复本机快照');
+            const ok = await restoreFullSnapshot(parsed);
+            if (ok) showToast('已恢复本机快照（含照片与图纸）');
           }, '恢复');
         });
 
         // 导出备份：把内存里的缩略图塞回 src 一起打包（换机后至少能看到缩略图）
-        on('exportJsonBtn', 'click', () => {
+        on('exportJsonBtn', 'click', async () => {
+          if (!photoThumbsReady) {
+            showToast('正在加载照片缩略图索引，加载完成后自动导出…');
+            try { await hydratePhotoThumbs(); } catch (e) { }
+          }
           const exportState = buildExportState();
           const blob = new Blob([JSON.stringify(exportState, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -6743,7 +6868,11 @@ let measureView = 'home';
               showToast(`备份内嵌图片数量异常（${imgStat.count} 张），已取消导入`, 4000);
               return;
             }
-            const norm = normalizeState(parsed);
+            let norm = null;
+            try { norm = normalizeState(parsed); } catch (e) {
+              showToast('备份内容异常，无法解析为有效数据，已取消导入', 3600);
+              return;
+            }
             // v1.5.31：导入前校验内嵌图片体积，超大直接拦截并提示，偏大则明确告知后由用户决定
             if (imgStat.huge > 0) {
               showToast(`备份里有 ${imgStat.huge} 张内嵌照片单张超过 8 MB（最大约 ${formatSize(imgStat.max)}），已取消导入，请先压缩或清理这些照片`, 4000);
@@ -6756,9 +6885,9 @@ let measureView = 'home';
               ? `${fileTip}内嵌 ${imgStat.count} 张图片，共约 ${formatSize(imgStat.total)}，其中 ${imgStat.oversized} 张单张超过 1 MB（最大约 ${formatSize(imgStat.max)}），导入可能需要一些时间，请保持页面停留。${baseMsg}`
               : baseMsg;
             openConfirmModal('导入备份', confirmMsg, async () => {
-              await applyStateSnapshot(parsed);
+              const ok = await applyStateSnapshot(parsed);
               renderSettings();
-              showToast(`已导入备份 · ${norm.projects.length} 个项目`);
+              if (ok) showToast(`已导入备份 · ${norm.projects.length} 个项目`);
             }, bigTip ? '仍要导入' : '覆盖导入');
           };
           fr.onerror = () => showToast('备份文件读取失败');
@@ -6770,7 +6899,7 @@ let measureView = 'home';
           $('docTitle').textContent = '使用指南与常见问题';
           $('docBody').innerHTML = `
             <p><strong>1. 项目与年月归类：</strong>新建项目后按创建年月自动分组，支持通过「全部」栏下方的年份与月份滚轮快速筛选。</p>
-            <p><strong>2. 量尺标注：</strong>在照片上拖动可拉尺寸线（接近水平或垂直自动吸附并震动），松手后填数字、单位（mm/cm/m/km）与备注；底部可切「文本」点一下加文字、「样式」调颜色/线宽/字号；双指缩放、双击放大、长按标注再编辑；「存相册」写入系统相册，「存云图」存回本项目量尺照片。</p>
+            <p><strong>2. 量尺标注：</strong>在照片上拖动可拉尺寸线（接近水平或垂直自动吸附并震动），松手后填数字、单位（mm/cm/m）与备注；底部可切「文本」点一下加文字、「平移」放大后拖动画面、「样式」调颜色/线宽/字号；双指缩放、双击放大、长按标注再编辑；「存相册」写入系统相册，「存云图」存回本项目量尺照片。</p>
             <p><strong>3. 常见问题：</strong><br/>· 成本为什么不在首页卡片直接显示？为避免客户看屏时暴露底价，进入项目详情后查看，亦可开启「谈单隐藏成本」。<br/>· 为什么导出 DWG/PDF 走外部软件？移动端查看 CAD 施工图建议调用专业看图软件。</p>
           `;
           openModal('docModal');
@@ -6791,8 +6920,12 @@ let measureView = 'home';
           const ua = navigator.userAgent || '';
           const isIOS = /iPhone|iPad|iPod/i.test(ua);
           const targetUrl = isIOS ? APP_STORE_CONFIG.iosUrl : APP_STORE_CONFIG.androidUrl;
+          if (!targetUrl) {
+            copyText(APP_STORE_CONFIG.xhsHandle, `应用暂未上架应用商店，已复制小红书号 ${APP_STORE_CONFIG.xhsHandle}，欢迎来反馈`);
+            return;
+          }
           window.open(targetUrl, '_blank', 'noopener,noreferrer');
-          showToast(isIOS ? '正在前往 App Store 评分' : '正在前往应用商店评分');
+          showToast(isIOS ? '正在前往 App Store' : '正在前往应用商店');
         });
 
         on('shareAppBtn', 'click', () => {
@@ -7142,8 +7275,8 @@ let measureView = 'home';
         $('npAddress').value = '';
         $('npStage').value = '初步尺寸';
         pendingNewProjectArea = fromCalc && fromCalc.area ? Number(fromCalc.area) : null;
-        tempNewProjectYm = CUR_YM;
-        $('npYmBtn').textContent = ymLabel(CUR_YM);
+        tempNewProjectYm = nowYm();
+        $('npYmBtn').textContent = ymLabel(nowYm());
         openModal('newProjectModal');
       }
 
@@ -7267,7 +7400,11 @@ let measureView = 'home';
         try {
           ph.thumbRetry = true;
           ph.thumbRetryN = (ph.thumbRetryN || 0) + 1;
-          if (!ph.src && dataUrl) ph.src = dataUrl;
+          if (!ph.src && dataUrl) {
+            ph.src = dataUrl;
+            // v1.5.43：补回 base64 兜底后立即落盘，避免 App 在重试成功前被杀导致缩略图永久丢失
+            try { saveState(); } catch (e) { }
+          }
         } catch (e) { }
         // v1.5.33：与 saveState 失败共用常驻告警条（#storageWarn），重试未恢复前持续可见，不再只依赖一次性 toast
         photoSaveFailed = true;
@@ -7275,6 +7412,46 @@ let measureView = 'home';
         refreshStorageWarn();
         warnIdbFail('缩略图暂存失败，已保留内存缓存，稍后自动重试');
         scheduleThumbRetry(5000);
+      }
+
+      // v1.5.43：实拍原图写入失败不再静默吞错 —— 保留内存重试并提示，避免 fullKey 指向不存在的原图
+      const PENDING_FULL_RETRY = {};
+      let fullRetryTimer = 0;
+      function markFullRetry(ph, key, dataUrl) {
+        if (!ph || !key || !dataUrl) return;
+        PENDING_FULL_RETRY[key] = { ph, key, dataUrl, tries: ((PENDING_FULL_RETRY[key] && PENDING_FULL_RETRY[key].tries) || 0) + 1 };
+        try { delete ph.fullKey; saveState(); } catch (e) { } // 写成功前不声明 fullKey 存在，标注台会安全回退到缩略图，并同步落盘
+        photoSaveFailed = true;
+        photoSaveDetail = '原图暂存失败，已保留内存副本并自动重试 · 当前标注会先用缩略图';
+        refreshStorageWarn();
+        warnIdbFail('原图暂存失败，已保留内存副本并自动重试');
+        scheduleFullRetry(4500);
+      }
+      function scheduleFullRetry(delay) {
+        clearTimeout(fullRetryTimer);
+        fullRetryTimer = setTimeout(retryPendingFullWrites, delay || 5000);
+      }
+      async function retryPendingFullWrites() {
+        let left = 0;
+        for (const key of Object.keys(PENDING_FULL_RETRY)) {
+          const item = PENDING_FULL_RETRY[key];
+          const blob = dataUrlToBlob(item.dataUrl);
+          if (!blob) { delete PENDING_FULL_RETRY[key]; continue; }
+          try {
+            await putFileBlob(key, { name: '原图.jpg', type: blob.type || 'image/jpeg', size: blob.size, blob });
+            if (item.ph) {
+              const stillThere = (state && state.projects || []).some(p => (p.photos || []).indexOf(item.ph) >= 0);
+              if (stillThere) { item.ph.fullKey = key; try { saveState(); } catch (e) { } }
+            }
+            delete PENDING_FULL_RETRY[key];
+          } catch (e) { left++; }
+        }
+        if (!left) {
+          syncPhotoWarnFromState();
+          if (!photoSaveFailed) refreshStorageWarn();
+        } else {
+          scheduleFullRetry(9000);
+        }
       }
       function syncPhotoWarnFromState() {
         let pending = 0, capped = 0;
@@ -7286,12 +7463,15 @@ let measureView = 'home';
             if (ph && ph.thumbRetry) { pending++; if ((ph.thumbRetryN || 0) >= THUMB_RETRY_MAX) capped++; }
           }
         }
-        photoSaveFailed = pending > 0;
-        photoSaveDetail = pending > 0
-          ? (capped > 0 && capped === pending ? '部分缩略图多次写入失败 · 已保留内嵌备份，建议先导出备份后重启应用' : '有缩略图暂未写入本机 · 已保留内存缓存，稍后自动重试')
-          : '';
+        const fullPending = Object.keys(PENDING_FULL_RETRY).length;
+        photoSaveFailed = pending > 0 || fullPending > 0;
+        photoSaveDetail = fullPending > 0
+          ? '原图暂存失败，已保留内存副本并自动重试 · 当前标注会先用缩略图'
+          : (pending > 0
+            ? (capped > 0 && capped === pending ? '部分缩略图多次写入失败 · 已保留内嵌备份，建议先导出备份后重启应用' : '有缩略图暂未写入本机 · 已保留内存缓存，稍后自动重试')
+            : '');
         refreshStorageWarn();
-        return pending;
+        return pending + fullPending;
       }
       function scheduleThumbRetry(delay) {
         if (thumbRetryTimer) return;
@@ -7376,7 +7556,9 @@ let measureView = 'home';
       function deletePhotoAssets(ph) {
         if (!ph) return;
         try { delete PHOTO_THUMB_MEM[ph.id]; } catch (e) { }
+        try { delete PENDING_FULL_RETRY[ph.fullKey || ('shot_' + ph.id)]; } catch (e) { }
         try { if (ph.fullKey) delFileBlob(ph.fullKey); } catch (e) { }
+        try { delFileBlob('shot_' + ph.id); } catch (e) { }
         try { if (ph.thumbKey) delFileBlob(ph.thumbKey); } catch (e) { }
       }
 
@@ -7406,29 +7588,45 @@ let measureView = 'home';
       // 从 IndexedDB 把全部缩略图读进内存（启动 / 导入恢复后调用）
       async function hydratePhotoThumbs() {
         try { await migratePhotoThumbsToIdb(); } catch (e) { }
-        const jobs = [];
+        // v1.5.43：按批读取（每批 8 张），避免照片多时一次性创建上千个 IndexedDB 请求与 dataURL 占用内存
+        const queue = [];
         for (const p of (state.projects || [])) {
           for (const ph of (p.photos || [])) {
             if (PHOTO_THUMB_MEM[ph.id]) continue;
             const key = ph.thumbKey;
             if (!key) continue;
-            const pidRef = p.id, phId = ph.id;
-            jobs.push(getFileBlob(key).then(async rec => {
-              if (rec && rec.blob) {
-                const du = await blobToDataUrl(rec.blob);
-                if (!du) return;
-                // 异步回填竞态校验：期间若照片被删/换缩略图/切了快照，丢弃本次结果
-                const still = (state.projects || []).some(pp => pp && pp.id === pidRef && (pp.photos || []).some(x => x && x.id === phId && x.thumbKey === key));
-                if (still) PHOTO_THUMB_MEM[phId] = du;
-              }
-            }).catch(() => { }));
+            queue.push({ pidRef: p.id, phId: ph.id, key });
           }
         }
-        if (jobs.length) {
-          try { await Promise.all(jobs); } catch (e) { }
+        const runOne = item => getFileBlob(item.key).then(async rec => {
+          if (!(rec && rec.blob)) return;
+          const du = await blobToDataUrl(rec.blob);
+          if (!du) return;
+          // 异步回填竞态校验：期间若照片被删/换缩略图/切了快照，丢弃本次结果
+          const still = (state.projects || []).some(pp => pp && pp.id === item.pidRef && (pp.photos || []).some(x => x && x.id === item.phId && x.thumbKey === item.key));
+          if (still) PHOTO_THUMB_MEM[item.phId] = du;
+        }).catch(() => { });
+        for (let i = 0; i < queue.length; i += 8) {
+          try { await Promise.all(queue.slice(i, i + 8).map(runOne)); } catch (e) { }
         }
         photoThumbsReady = true;
+        // 启动 1.8 秒超时后水合仍在后台继续：完成时把已加载的缩略图直接回填到当前 DOM，避免首屏一直占位
+        try { refreshHydratedThumbDom(); } catch (e) { }
         return true;
+      }
+      function refreshHydratedThumbDom() {
+        document.querySelectorAll('.photo-thumb[data-annot-ph]').forEach(el => {
+          try {
+            const pair = String(el.dataset.annotPh || '').split('::');
+            if (pair.length < 2) return;
+            const p = (state.projects || []).find(x => x.id === pair[0]);
+            const ph = p && (p.photos || []).find(x => x.id === pair[1]);
+            if (!ph) return;
+            const img = el.querySelector('img');
+            const src = PHOTO_THUMB_MEM[ph.id];
+            if (img && src && img.getAttribute('src') !== src) img.src = src;
+          } catch (e) { }
+        });
       }
 
       // 导出备份用的 state：把内存里的缩略图塞回 ph.src，去掉本机 thumbKey 引用，换机导入时可重新入库
@@ -7447,12 +7645,41 @@ let measureView = 'home';
         return out;
       }
 
-      // 用一份快照/备份整体替换当前数据：规范化 → 存 localStorage → 缩略图入库 → 重绘
+      // v1.5.43：收集一份 state 引用到的全部 IndexedDB 资源键（缩略图 / 原图 / 图纸）
+      function collectStateAssetKeys(st) {
+        const keys = [];
+        const seen = {};
+        const add = k => { if (k && typeof k === 'string' && !seen[k]) { seen[k] = 1; keys.push(k); } };
+        (st && st.projects || []).forEach(p => {
+          (p.photos || []).forEach(ph => { add(ph && ph.thumbKey); add(ph && ph.fullKey); });
+          (p.files || []).forEach(f => { if (f && f.id) add(f.id); });
+        });
+        return keys;
+      }
+      async function cleanupOrphanAssets(prevState, nextState) {
+        const nextKeys = {};
+        collectStateAssetKeys(nextState).forEach(k => { nextKeys[k] = 1; });
+        const oldKeys = collectStateAssetKeys(prevState);
+        for (const k of oldKeys) {
+          if (!nextKeys[k]) { try { await delFileBlob(k); } catch (e) { } }
+        }
+      }
+
+      // 用一份快照/备份整体替换当前数据：规范化 → 存 localStorage（失败回滚）→ 清理旧资源 → 缩略图入库 → 重绘
       async function applyStateSnapshot(obj) {
-        state = normalizeState(obj);
-        try { localStorage.removeItem(CLOUD_KEY); } catch (e) { }
-        // 快照/导入后旧的项目 id 可能不存在了：清掉按项目/空间/文件夹的筛选与展开状态
+        let next;
+        try { next = normalizeState(obj); } catch (e) {
+          showToast('数据文件异常，无法读取；当前数据保持不变');
+          return false;
+        }
+        const prevState = state;
+        const prevFilters = { selectedYear, selectedMonth, statusFilter };
+        state = next;
+        // 快照/导入后旧的项目 id / 年月可能不存在了：重置全部列表筛选与展开状态
         try {
+          selectedYear = '全部';
+          selectedMonth = '全部';
+          statusFilter = '全部';
           measureProjectFilter = '';
           measureView = 'home';
           measureTypeFilter = '全部';
@@ -7463,24 +7690,83 @@ let measureView = 'home';
         } catch (e) { }
         activeDetailId = '';
         const snapSaved = saveState();
-        // v1.5.34：快照/导入写入成功后同步复位 localStorage 失败标记与缩略图失败标记，并立即隐藏常驻告警条
-        if (snapSaved) {
-          stateSaveFailed = false;
-          photoSaveFailed = false;
-          photoSaveDetail = '';
+        if (!snapSaved) {
+          // 写盘失败：回滚内存状态与内存缩略图，原数据保持不变
+          state = prevState;
+          selectedYear = prevFilters.selectedYear; selectedMonth = prevFilters.selectedMonth; statusFilter = prevFilters.statusFilter;
           refreshStorageWarn();
-        } else {
-          refreshStorageWarn();
+          showToast('数据未能写入本机存储，已保持原数据不变；请先导出备份并清理空间');
+          return false;
         }
+        try { localStorage.removeItem(CLOUD_KEY); } catch (e) { }
+        stateSaveFailed = false;
+        photoSaveFailed = false;
+        photoSaveDetail = '';
+        refreshStorageWarn();
         applyTheme();
+        // 清理旧数据中不再被引用的 IndexedDB 资源，避免反复导入/恢复堆积孤儿文件
+        try { await cleanupOrphanAssets(prevState, state); } catch (e) { }
         Object.keys(PHOTO_THUMB_MEM).forEach(k => { delete PHOTO_THUMB_MEM[k]; });
         photoThumbsReady = false;
         try { await hydratePhotoThumbs(); } catch (e) { }
-        if (snapSaved) {
-          // 新数据若仍带待补写缩略图，按实际状态重新评估；否则保持告警条收起
-          try { const pendingNow = syncPhotoWarnFromState(); if (pendingNow) scheduleThumbRetry(3000); } catch (e) { }
-        }
+        try { const pendingNow = syncPhotoWarnFromState(); if (pendingNow) scheduleThumbRetry(3000); } catch (e) { }
         renderAll();
+        return true;
+      }
+
+      // v1.5.43：本机快照 v2 —— 连同照片缩略图/原图/图纸一起复制一份，删除照片后再恢复快照也能完整找回
+      const SNAPSHOT_ASSET_PREFIX = 'snapv2_';
+      function parseSnapshotPayload(parsed) {
+        if (parsed && parsed.__guilaoSnapshot === 2 && parsed.state && typeof parsed.state === 'object') {
+          return { state: parsed.state, gen: parsed.gen || 0, assetKeys: Array.isArray(parsed.assetKeys) ? parsed.assetKeys : [], v2: true };
+        }
+        return { state: parsed, gen: 0, assetKeys: [], v2: false };
+      }
+      async function saveFullSnapshot() {
+        const gen = Date.now();
+        const keys = collectStateAssetKeys(state);
+        const copied = [];
+        for (const key of keys) {
+          let rec = null;
+          try { rec = await getFileBlob(key); } catch (e) { rec = null; }
+          if (!rec || !rec.blob) continue;
+          const snapKey = SNAPSHOT_ASSET_PREFIX + gen + '_' + key;
+          await putFileBlob(snapKey, rec); // 写失败会抛出，由调用方提示快照保存失败
+          copied.push(key);
+        }
+        const wrapper = { __guilaoSnapshot: 2, gen, createdAt: gen, assetKeys: copied, state };
+        const json = JSON.stringify(wrapper);
+        const blob = new Blob([json], { type: 'application/json' });
+        // 读取旧快照用于成功后清理其资源副本
+        let oldSnap = null;
+        try {
+          const oldRec = await getFileBlob(SNAPSHOT_KEY);
+          if (oldRec && oldRec.blob) oldSnap = JSON.parse(await oldRec.blob.text());
+        } catch (e) { oldSnap = null; }
+        await putFileBlob(SNAPSHOT_KEY, { name: 'snapshot.json', type: 'application/json', size: blob.size, blob });
+        // 清理上一次快照的资源副本（新快照已完整写好之后）
+        if (oldSnap && oldSnap.__guilaoSnapshot === 2 && oldSnap.gen && oldSnap.gen !== gen) {
+          const oldPrefix = SNAPSHOT_ASSET_PREFIX + oldSnap.gen + '_';
+          const oldKeys = Array.isArray(oldSnap.assetKeys) ? oldSnap.assetKeys : [];
+          for (const k of oldKeys) { try { await delFileBlob(oldPrefix + k); } catch (e) { } }
+        }
+        return blob.size;
+      }
+      async function restoreFullSnapshot(parsed) {
+        const payload = parseSnapshotPayload(parsed);
+        if (payload.v2 && payload.gen) {
+          const prefix = SNAPSHOT_ASSET_PREFIX + payload.gen + '_';
+          let missing = 0;
+          for (const key of payload.assetKeys) {
+            try {
+              const rec = await getFileBlob(prefix + key);
+              if (rec && rec.blob) await putFileBlob(key, rec);
+              else missing++;
+            } catch (e) { missing++; }
+          }
+          if (missing) showToast('快照中有 ' + missing + ' 个照片/文件副本未能读回，已尽量恢复其余数据', 3600);
+        }
+        return await applyStateSnapshot(payload.state);
       }
 
       // 通用确认弹窗
@@ -7575,8 +7861,8 @@ let measureView = 'home';
         pendingUploadedDataUrl = '';
         setUploadIngestBusy(false);
         showShotPreview('', '');
-        tempUploadYm = CUR_YM;
-        $('upYmBtn').textContent = ymLabel(CUR_YM);
+        tempUploadYm = nowYm();
+        $('upYmBtn').textContent = ymLabel(nowYm());
         openModal('uploadPhotoModal');
       }
 
@@ -7593,7 +7879,8 @@ let measureView = 'home';
         const src = pendingUploadedDataUrl || makeSampleImg(`${space} · ${type}`, w && h ? `${w}m × ${h}m` : '现场留档', '#141416', '#1b1b1d');
         const phId = uid('ph');
 
-        p.photos = p.photos || [];
+        const prevPhotos = p.photos;
+        const prevSpaces = p.spaces;
         const photoRec = {
           id: phId,
           space,
@@ -7605,25 +7892,37 @@ let measureView = 'home';
           annots: [],
           createdAt: Date.now()
         };
+        const fullKey = pendingUploadFull ? ('shot_' + phId) : '';
+        p.photos = Array.isArray(p.photos) ? p.photos.slice() : [];
         // 缩略图存进 IndexedDB（key: thumb_<phId>），localStorage 里只留 thumbKey 引用
         stashPhotoThumb(photoRec, src);
         // 实拍原图（压缩后）存 IndexedDB，卡片与列表只渲染缩略图，避免撑爆 localStorage
-        if (pendingUploadFull) {
+        if (pendingUploadFull && fullKey) {
           const blob = dataUrlToBlob(pendingUploadFull);
-          const key = 'shot_' + phId;
-          photoRec.fullKey = key;
           if (blob) {
-            putFileBlob(key, { name: `${space || '现场'}.jpg`, type: 'image/jpeg', size: blob.size, blob }).catch(() => {});
+            photoRec.fullKey = fullKey;
+            putFileBlob(fullKey, { name: `${space || '现场'}.jpg`, type: 'image/jpeg', size: blob.size, blob }).catch(() => {
+              markFullRetry(photoRec, fullKey, pendingUploadFull);
+            });
           }
         }
         p.photos.unshift(photoRec);
 
         if (space && !(p.spaces || []).some(s => normSpaceName(s && s.name) === space)) {
-          p.spaces = p.spaces || [];
-          p.spaces.push({ id: uid('sp'), name: space, width: w || 2.4, height: h || 2.6 });
+          p.spaces = Array.isArray(p.spaces) ? p.spaces.slice() : [];
+          // v1.5.43：未填宽高不再自动灌 2.4×2.6，避免把估算面积虚增；补录后详情页可改
+          p.spaces.push({ id: uid('sp'), name: space, width: w || 0, height: h || 0 });
         }
 
-        saveState();
+        if (!saveState()) {
+          p.photos = prevPhotos;
+          if (prevSpaces === undefined) { try { delete p.spaces; } catch (e) { p.spaces = undefined; } }
+          else p.spaces = prevSpaces;
+          try { delete PHOTO_THUMB_MEM[phId]; } catch (e) { }
+          if (fullKey) { try { delete PENDING_FULL_RETRY[fullKey]; } catch (e) { } try { delFileBlob(fullKey); } catch (e) { } }
+          showToast('照片保存失败：本机存储未写入，已撤销本次上传，请先导出备份后重试');
+          return;
+        }
         closeModal('uploadPhotoModal');
         renderAll();
         showToast('已保存照片');
@@ -7733,7 +8032,9 @@ let measureView = 'home';
       async function importProjectFiles(pid, fileList) {
         const p = state.projects.find(x => x.id === pid);
         if (!p || !fileList || !fileList.length) return;
-        p.files = p.files || [];
+        const prevFiles = p.files;
+        p.files = Array.isArray(p.files) ? p.files.slice() : [];
+        const addedIds = [];
         showToast('正在导入图纸…');
         let okCount = 0;
         const failNames = [];
@@ -7748,6 +8049,7 @@ let measureView = 'home';
             stored = false;
             failNames.push((f && f.name) || '未命名文件');
           }
+          addedIds.push(id);
           p.files.unshift({
             id,
             name: f.name,
@@ -7758,7 +8060,14 @@ let measureView = 'home';
             addedAt: Date.now()
           });
         }
-        saveState();
+        if (!saveState()) {
+          p.files = prevFiles;
+          addedIds.forEach(id => { try { delFileBlob(id); } catch (e) { } });
+          renderDetailModal();
+          refreshListUnderModal();
+          showToast('图纸保存失败：记录未写入本机，导入已撤销，请先导出备份后重试');
+          return;
+        }
         renderDetailModal();
         refreshListUnderModal();
         // v1.5.36：部分写入 IndexedDB 失败时带出失败文件名样例，不再只报成功总数
@@ -7778,9 +8087,14 @@ let measureView = 'home';
       async function removeProjectFile(pid, fid) {
         const p = state.projects.find(x => x.id === pid);
         if (!p) return;
+        const prevFiles = p.files;
         p.files = (p.files || []).filter(x => x.id !== fid);
+        if (!saveState()) {
+          p.files = prevFiles;
+          showToast('删除未保存：本机存储写入异常，图纸仍保留，请先导出备份');
+          return;
+        }
         await delFileBlob(fid);
-        saveState();
         renderDetailModal();
         refreshListUnderModal();
         showToast('已删除该图纸');
@@ -7834,6 +8148,20 @@ let measureView = 'home';
       let annotVoiceEnabled = (() => { try { return localStorage.getItem('guilao_annot_voice') !== '0'; } catch (e) { return true; } })();
       let annotDragging = null;
       let annotEditIdx = -1;
+      // v1.5.43：记录本次弹窗对应的“新建草稿”对象；取消弹窗时移除，确定时清空
+      let annotDraftItem = null;
+      function cancelAnnotDraftIfAny() {
+        if (!annotDraftItem) return;
+        const draft = annotDraftItem;
+        annotDraftItem = null;
+        const idx = annotItems.indexOf(draft);
+        if (idx >= 0) annotItems.splice(idx, 1);
+        if (annotItems[annotEditIdx] !== draft) {
+          // 索引可能前移，尽量保持当前选中项正确
+          annotEditIdx = -1;
+        }
+        try { scheduleDrawAnnot(); } catch (e) { }
+      }
       // v1.5.37：撤销为单向操作（无独立重做按钮），不再往 annotHistory 堆积重做快照；数组仅保留并随打开标注台清空
       let annotHistory = [];
       let annotUnit = 'mm';
@@ -8711,10 +9039,17 @@ let measureView = 'home';
         const p = state.projects.find(x => x.id === pid);
         const ph = p && (p.photos || []).find(x => x.id === phid);
         if (ph) {
+          const prevAnnots = ph.annots;
+          const prevUpdated = ph.updatedAt;
           ph.annots = annotItems.map(item => Object.assign({}, item));
           ph.updatedAt = Date.now();
-          saveState();
+          if (!saveState()) {
+            ph.annots = prevAnnots;
+            ph.updatedAt = prevUpdated;
+            return false;
+          }
         }
+        return true;
       }
 
       function saveAnnotToAlbum() {
@@ -8726,8 +9061,8 @@ let measureView = 'home';
         const name = '柜佬标注_' + Date.now() + '.jpg';
         try {
           if (window.AndroidBridge && typeof AndroidBridge.saveImageToAlbum === 'function') {
+            // v1.5.43：存相册结果与权限申请由原生层异步处理并统一提示，避免未写完就先报成功
             AndroidBridge.saveImageToAlbum(name, dataUrl.split(',')[1]);
-            showToast('已保存到系统相册 · Pictures/柜佬');
             return;
           }
         } catch (err) {
@@ -8757,13 +9092,17 @@ let measureView = 'home';
           showToast('图片还没准备好，稍等一下再存');
           return;
         }
-        saveAnnotToPhoto();
+        const prevThumbKey = ph.thumbKey, prevSrc = ph.src, prevAnnots = ph.annots, prevUpdated = ph.updatedAt, prevType = ph.type;
         // 合成后的标注图做缩略图（存 IndexedDB），原图 fullKey 保留可继续再编辑
         stashPhotoThumb(ph, dataUrl);
         ph.annots = annotItems.map(x => Object.assign({}, x));
         ph.updatedAt = Date.now();
-        if (!ph.type || ph.type === LEGACY_PHOTO_TYPE) ph.type = '现场照片';
-        saveState();
+        if (!ph.type || ph.type === LEGACY_PHOTO_TYPE) ph.type = fallbackPhotoFolder();
+        if (!saveState()) {
+          // 写盘失败时回滚元数据，保留编辑现场，稍后可重试
+          ph.thumbKey = prevThumbKey; ph.src = prevSrc; ph.annots = prevAnnots; ph.updatedAt = prevUpdated; ph.type = prevType;
+          return;
+        }
         renderAll();
         showToast('标注已存到这张照片上');
       }
@@ -8985,10 +9324,16 @@ let measureView = 'home';
             memos: []
           };
           state.projects.unshift(proj);
+          const prevYear = selectedYear, prevMonth = selectedMonth, prevStatus = statusFilter;
           selectedYear = proj.ym.split('-')[0];
           selectedMonth = '全部';
           statusFilter = '全部';
-          saveState();
+          if (!saveState()) {
+            state.projects = state.projects.filter(x => x !== proj);
+            selectedYear = prevYear; selectedMonth = prevMonth; statusFilter = prevStatus;
+            showToast('创建失败：本机存储未写入，请先导出备份并清理空间后重试');
+            return;
+          }
           closeModal('newProjectModal');
           switchTab('projects');
           showToast(`已创建项目：${name}`);
@@ -9255,16 +9600,26 @@ let measureView = 'home';
               // 第二指落下：撤掉第一指刚起的草稿（否则缩放后留下 0 长度标注）
               if (annotDragging && (annotDragging.mode === 'drawLine' || annotDragging.mode === 'tapText')) {
                 const di = annotDragging.idx;
-                if (di >= 0 && di < annotItems.length) annotItems.splice(di, 1);
+                if (di >= 0 && di < annotItems.length) {
+                  if (annotDraftItem === annotItems[di]) annotDraftItem = null;
+                  annotItems.splice(di, 1);
+                }
                 annotEditIdx = -1;
                 scheduleDrawAnnot();
               }
               annotDragging = null;
+              try { ac.classList.remove('panning'); } catch (e) { }
               clearLongPress();
               return;
             }
             if (pointers.size > 2) return;
             if (annotMode === 'style') return;
+            if (annotMode === 'pan') {
+              annotDragging = { mode: 'pan', clientX: e.clientX, clientY: e.clientY, tx: annotView.tx, ty: annotView.ty };
+              ac.classList.add('panning');
+              clearLongPress();
+              return;
+            }
 
             const pt = toNorm(e.clientX, e.clientY);
             snappedVibrateFlag = false;
@@ -9312,13 +9667,17 @@ let measureView = 'home';
             }
 
             if (annotMode === 'text') {
-              annotItems.push({ kind: 'text', x: pt.nx, y: pt.ny, note: '', color: annotColor, fs: annotFontSize, lw: annotLW });
+              const draft = { kind: 'text', x: pt.nx, y: pt.ny, note: '', color: annotColor, fs: annotFontSize, lw: annotLW };
+              annotItems.push(draft);
+              annotDraftItem = draft;
               annotDragging = { mode: 'tapText', idx: annotItems.length - 1, start: pt };
               scheduleDrawAnnot();
               return;
             }
 
-            annotItems.push({ kind: 'line', x1: pt.nx, y1: pt.ny, x2: pt.nx, y2: pt.ny, val: '', unit: annotUnit, note: '', color: annotColor, lw: annotLW, end: annotEnd });
+            const lineDraft = { kind: 'line', x1: pt.nx, y1: pt.ny, x2: pt.nx, y2: pt.ny, val: '', unit: annotUnit, note: '', color: annotColor, lw: annotLW, end: annotEnd };
+            annotItems.push(lineDraft);
+            annotDraftItem = lineDraft;
             annotDragging = { mode: 'drawLine', idx: annotItems.length - 1, start: pt };
           };
 
@@ -9340,6 +9699,13 @@ let measureView = 'home';
             }
 
             if (!annotDragging) return;
+            if (annotDragging.mode === 'pan') {
+              annotView.tx = annotDragging.tx + (e.clientX - annotDragging.clientX);
+              annotView.ty = annotDragging.ty + (e.clientY - annotDragging.clientY);
+              clampAnnotView();
+              scheduleDrawAnnot();
+              return;
+            }
             const pt = toNorm(e.clientX, e.clientY);
             if (annotDragging.start && Math.hypot(pt.nx - annotDragging.start.nx, pt.ny - annotDragging.start.ny) > 0.008) {
               clearLongPress();
@@ -9389,6 +9755,7 @@ let measureView = 'home';
             }
             const d = annotDragging;
             annotDragging = null;
+            if (d.mode === 'pan') { try { ac.classList.remove('panning'); } catch (e) { } return; }
 
             if (d.mode === 'drawLine') {
               const it = annotItems[d.idx];
@@ -9396,6 +9763,7 @@ let measureView = 'home';
               const ir = getImgRect();
               const dist = Math.hypot((it.x2 - it.x1) * ir.w * annotView.s, (it.y2 - it.y1) * ir.h * annotView.s);
               if (dist < 16) {
+                if (annotDraftItem === it) annotDraftItem = null;
                 annotItems.splice(d.idx, 1);
                 annotEditIdx = -1;
                 scheduleDrawAnnot();
@@ -9429,7 +9797,7 @@ let measureView = 'home';
           window.addEventListener('pointercancel', e => {
             pointers.delete(e.pointerId);
             if (pointers.size < 2) pinch = null;
-            if (!pointers.size) annotDragging = null;
+            if (!pointers.size) { annotDragging = null; try { ac.classList.remove('panning'); } catch (err) { } }
           });
           ac.addEventListener('wheel', e => {
             e.preventDefault();
@@ -9564,8 +9932,13 @@ let measureView = 'home';
           clearTimeout(annotDelPhotoBtn._t);
           annotDelPhotoArmUntil = 0;
           if (btn) { btn.classList.remove('arm'); btn.textContent = '删除照片'; }
+          const prevPhotos = p.photos;
           p.photos = (p.photos || []).filter(x => x.id !== phid);
-          saveState();
+          if (!saveState()) {
+            p.photos = prevPhotos;
+            showToast('删除未保存：本机存储写入异常，照片仍保留，请先导出备份');
+            return;
+          }
           deletePhotoAssets(ph);
           annotItems = [];
           closeModal('annotStudio');
@@ -9576,7 +9949,11 @@ let measureView = 'home';
           showToast('已删除照片');
         });
         on('annotDoneBtn', 'click', () => {
-          saveAnnotToPhoto();
+          const saved = saveAnnotToPhoto();
+          if (!saved) {
+            showToast('标注保存失败：本机存储未写入，编辑仍保留在当前页面，请先导出备份后重试');
+            return;
+          }
           const n = annotItems.length;
           closeModal('annotStudio');
           cleanupAnnotStudio();
@@ -9632,8 +10009,12 @@ let measureView = 'home';
             it.end = annotEnd;
             if (it.kind === 'text') it.fs = annotFontSize;
           }
-          saveAnnotToPhoto();
           scheduleDrawAnnot();
+          if (!saveAnnotToPhoto()) {
+            showToast('标注保存失败：本机存储未写入，请先导出备份后重试');
+            return;
+          }
+          annotDraftItem = null;
           closeModal('annotValModal');
           if (it && it.kind === 'line') speakAnnot(it);
         });
@@ -9789,8 +10170,9 @@ let measureView = 'home';
         } catch (e) { }
         try { syncZenBurnTicker(); } catch (e) { }
         try { scheduleThumbRetry(1200); } catch (e) { }
+        try { if (Object.keys(PENDING_FULL_RETRY).length) scheduleFullRetry(1200); } catch (e) { }
       });
-      window.addEventListener('online', () => { try { scheduleThumbRetry(600); } catch (e) { } });
+      window.addEventListener('online', () => { try { scheduleThumbRetry(600); } catch (e) { } try { if (Object.keys(PENDING_FULL_RETRY).length) scheduleFullRetry(600); } catch (e) { } });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { try { stopZenAuto(); stopZenBurnTicker(); } catch (e) { } }
         else {
@@ -9806,6 +10188,7 @@ let measureView = 'home';
           } catch (e) { }
           try { syncZenBurnTicker(); } catch (e) { }
           try { scheduleThumbRetry(1200); } catch (e) { }
+          try { if (Object.keys(PENDING_FULL_RETRY).length) scheduleFullRetry(1200); } catch (e) { }
         }
       });
       // 长按/识图防抢夺：标注台与缩略图屏蔽系统上下文菜单
@@ -9831,6 +10214,7 @@ let measureView = 'home';
         } catch (e) { }
         switchTab('measure');
         appBootReady = true; // v1.5.34：首屏渲染完成，原生返回键钩子开始接管
+        try { if (stateLoadCorruptWarn) { refreshStorageWarn(); showToast(stateLoadCorruptMsg, 5200); } } catch (e) { }
         try { syncPhotoWarnFromState(); } catch (e) { } // v1.5.33：上次遗留的待重试缩略图先亮常驻告警，补写成功后自动收起
         try { scheduleThumbRetry(1500); } catch (e) { } // v1.5.32：启动后补写之前失败的缩略图
       })();

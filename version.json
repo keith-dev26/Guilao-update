@@ -1,15 +1,17 @@
 {
-  "versionCode": 67,
-  "minShellCode": 64,
+  "versionCode": 68,
+  "minShellCode": 67,
   "forceUpdate": false,
   "changelog": [
-    "「谁找我」新装各项计数与累计功德默认归零，按设备本地时区每日自动归零",
-    "新增 historyByDate 历史日期归档，弹窗显示当前统计日期并支持切换查看历史记录与 +1 本地时间明细",
-    "旧存档自动兼容迁移：保留已有项目、照片、快照与功德，旧计数安全归档到对应日期，缺失 dateKey/historyByDate 自动补齐",
-    "热更包 guilao-web-64.zip 重新打包并更新 SHA-256，保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变"
+    "底层修复：保存失败不再继续删除本地照片/图纸，导出导入、本机快照与恢复改为失败回滚；本机快照 v2 连同缩略图、原图与图纸一起保存和找回",
+    "标注与量尺：标注台新增单指平移，关闭数值弹窗自动撤销草稿，旧标注 km 自动迁移为 mm 并清洗越界坐标；零面积不再按 1 张板计费，卡片当前尺寸取最新照片标注",
+    "数据与兼容：坏存档自动保留原始副本并恢复可用状态；默认「现场照片」禁止误删；新空间不再默认 2.4×2.6 虚增面积；导入/快照清理孤儿资源",
+    "Android 壳：Android 11+ 补齐文件/PDF/分享查询，相册与文档扩展名正确识别，热更下载后等待标注/弹窗结束再刷新；新增 APK v1.5.43 适配平板折叠屏（不再锁竖屏）",
+    "体验与版本：新装示例项目标注「演示」，默认香火计数归零，移除占位商店链接，月份年份动态计算；保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变",
+    "热更包 guilao-web-64.zip 重新打包并更新 SHA-256；新壳 APK GuilaoWorkbench-v1.5.43.apk 同步更新"
   ],
   "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-64.zip",
-  "webSha256": "923e7b0c4ed0b9213cda6df018eb0a0c01496e5c3b3f2572821c11cad212fd0b",
-  "apkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.37/GuilaoWorkbench-v1.5.37.apk",
-  "apkSha256": "8f93e5a833f368ee2a0539618f403500b9dac067363e54f97e6e6fe1487d3b92"
+  "webSha256": "e3a82f8a6ae66b06536debc0ee139d85704110cff32f0c45663b6ef4b472714d",
+  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.43.apk",
+  "apkSha256": "6db88bceb119ec0f3a5d062e9a14927962f800b1e6e7338b09279a38b9767850"
 }
