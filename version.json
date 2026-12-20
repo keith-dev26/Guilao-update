@@ -1,17 +1,17 @@
 {
-  "versionCode": 68,
+  "versionCode": 69,
   "minShellCode": 67,
   "forceUpdate": false,
   "changelog": [
-    "底层修复：保存失败不再继续删除本地照片/图纸，导出导入、本机快照与恢复改为失败回滚；本机快照 v2 连同缩略图、原图与图纸一起保存和找回",
-    "标注与量尺：标注台新增单指平移，关闭数值弹窗自动撤销草稿，旧标注 km 自动迁移为 mm 并清洗越界坐标；零面积不再按 1 张板计费，卡片当前尺寸取最新照片标注",
-    "数据与兼容：坏存档自动保留原始副本并恢复可用状态；默认「现场照片」禁止误删；新空间不再默认 2.4×2.6 虚增面积；导入/快照清理孤儿资源",
-    "Android 壳：Android 11+ 补齐文件/PDF/分享查询，相册与文档扩展名正确识别，热更下载后等待标注/弹窗结束再刷新；新增 APK v1.5.43 适配平板折叠屏（不再锁竖屏）",
-    "体验与版本：新装示例项目标注「演示」，默认香火计数归零，移除占位商店链接，月份年份动态计算；保持黑白/玻璃视觉、voicepack.js 与 AndroidBridge 协议不变",
-    "热更包 guilao-web-64.zip 重新打包并更新 SHA-256；新壳 APK GuilaoWorkbench-v1.5.43.apk 同步更新"
+    "上传修复：未选择照片时禁止保存，不再生成占位假照片；原图写入失败的重试改用本次上传的固定副本，避免重开弹窗或连续选图时丢原图、串图",
+    "存储一致性：缩略图改为 IndexedDB 写成功后再切换 thumbKey 并落盘，写失败保留 base64 兜底；首次保存失败不再留下孤儿缩略图或原图",
+    "原图重试：已删除照片的待重试原图不再重新写回本机；写入期间删除也会立即清理；达到重试上限的缩略图不再驱动 8 秒定时器空转",
+    "照片文件夹：修复「现场照片」被改名后删除当前文件夹会把照片移进已删除分类的问题；删除提示动态显示实际回落文件夹",
+    "版本与更新：网页与 Android 壳版本升至 v1.5.44 / versionCode 69，APK 沿用同一签名支持覆盖安装；热更包 guilao-web-69.zip 与新版 APK 同步更新",
+    "兼容性：保持黑白玻璃视觉、voicepack.js 与 AndroidBridge 协议不变，本地项目、照片与快照数据结构兼容旧版"
   ],
-  "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-64.zip",
-  "webSha256": "e3a82f8a6ae66b06536debc0ee139d85704110cff32f0c45663b6ef4b472714d",
-  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.43.apk",
-  "apkSha256": "6db88bceb119ec0f3a5d062e9a14927962f800b1e6e7338b09279a38b9767850"
+  "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-69.zip",
+  "webSha256": "5ea9c8193b298fb6d7332f5d8f3aec13df3ede5ea78c7f43920df259064a3072",
+  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44.apk",
+  "apkSha256": "cf37f4dbf28258444742188fe03e92b0c731a744cbde0bc2bc83c648c6ae0098"
 }
