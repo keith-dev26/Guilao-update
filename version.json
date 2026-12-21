@@ -1,15 +1,16 @@
 {
-  "versionCode": 70,
-  "minShellCode": 70,
+  "versionCode": 71,
+  "versionName": "1.5.45",
+  "minShellCode": 71,
   "forceUpdate": false,
   "changelog": [
-    "正式签名版 v1.5.44 / versionCode 70：切换正式签名；旧版（含调试签名与旧签名 69）无法直接覆盖安装，请先备份再卸载重装",
-    "迁移提示：老用户请先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、重要量尺照片先存相册，再卸载旧版安装新包，安装后导入备份恢复项目、价格库、标注、功德与谁找我记录",
-    "安全加固：关闭明文流量并启用 networkSecurityConfig（仅本地虚拟域与 GitHub 热更域 HTTPS，无明文例外），allowBackup=false，WebView 权限仅允许相机，拒绝未授权权限请求",
-    "热更包 guilao-web-69.zip 保持不变；安装正式签名版后，后续正式签名版本可直接覆盖升级"
+    "v1.5.45 / versionCode 71 正式签名版：新增 App 内直接下载更新，无需跳系统浏览器",
+    "下载支持国内镜像直链与 GitHub Release 直链顺序回退，实时进度提示，下载完成自动校验 SHA-256，校验不通过立即删除且不安装",
+    "Android 8.0+ 首次安装自动引导开启「安装未知应用」权限，授权后返回自动拉起系统安装器；失败时提供蓝奏云备用入口",
+    "启动更新弹窗逐条展示更新说明，支持跳过同版防骚扰（更高版本或强制更新重新弹出），保留先导出备份再覆盖安装提醒"
   ],
   "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-69.zip",
   "webSha256": "5ea9c8193b298fb6d7332f5d8f3aec13df3ede5ea78c7f43920df259064a3072",
-  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44-v70.apk",
-  "apkSha256": "756d97f17feed109a1896c4ac90208f7c77104736b22b0c22c05544aad60c6e1"
+  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.45-v71.apk",
+  "apkSha256": "1ae50641d809ec9a81c9fe6d86813a9c2a8855c8eb63580bcceefc803c9fc2fd"
 }
