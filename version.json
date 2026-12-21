@@ -1,16 +1,27 @@
 {
-  "versionCode": 71,
-  "versionName": "1.5.45",
-  "minShellCode": 71,
+  "versionCode": 72,
+  "versionName": "1.5.46",
+  "minShellCode": 72,
   "forceUpdate": false,
   "changelog": [
-    "v1.5.45 / versionCode 71 正式签名版：新增 App 内直接下载更新，无需跳系统浏览器",
-    "下载支持国内镜像直链与 GitHub Release 直链顺序回退，实时进度提示，下载完成自动校验 SHA-256，校验不通过立即删除且不安装",
-    "Android 8.0+ 首次安装自动引导开启「安装未知应用」权限，授权后返回自动拉起系统安装器；失败时提供蓝奏云备用入口",
-    "启动更新弹窗逐条展示更新说明，支持跳过同版防骚扰（更高版本或强制更新重新弹出），保留先导出备份再覆盖安装提醒"
+    "v1.5.46 / versionCode 72 正式签名版：修复拍照取消误跳相册，严格区分用户取消与异常并清理空临时文件",
+    "项目照片长按新增「多选」与「导出 PDF」：自动勾选当前照片、筛选不丢已选、A4 多页导出与合成组转发",
+    "新增门店名片与自定义 Logo/门店信息，支持重新定位与一键导航调起高德 / 百度 / 腾讯 / 系统地图（含兜底提示）",
+    "导出前统一校正 EXIF 方向并限制单图/长图尺寸，大图缩放与内存回收，降低 OOM 与发送失败"
   ],
-  "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-69.zip",
-  "webSha256": "5ea9c8193b298fb6d7332f5d8f3aec13df3ede5ea78c7f43920df259064a3072",
-  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.45-v71.apk",
-  "apkSha256": "1ae50641d809ec9a81c9fe6d86813a9c2a8855c8eb63580bcceefc803c9fc2fd"
+  "webBundleUrl": "https://guilao.top/guilao-web-72.zip",
+  "webSha256": "fc1a797c28940a1a0d85bdcf05315da9492051dca332927d303a7248a2ab5ecc",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.5.46.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.5.46.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.5.46.apk",
+  "apkUrls": [
+    "https://guilao.top/GuilaoWorkbench-v1.5.46.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.46/GuilaoWorkbench-v1.5.46.apk"
+  ],
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.5.46",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.46/GuilaoWorkbench-v1.5.46.apk",
+  "lanzouUrl": "https://ssrvray.lanzout.com/iRnFJ4ke9bfe",
+  "mirrorUrl": "https://ssrvray.lanzout.com/iRnFJ4ke9bfe",
+  "apkSize": 2943026,
+  "apkSha256": "40fcaf5c3685745147509ad655904d7d64ab6a853e826dfd347fc395b68a37e6"
 }
