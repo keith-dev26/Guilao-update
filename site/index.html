@@ -14,8 +14,8 @@
   ─────────────────────────────────────────────
   需要替换的下载配置在页面底部 <script> 的 DOWNLOAD_CONFIG 对象中：
     mode        = "lanzou"（蓝奏云最新安装包，国内推荐）/ "pages"（GitHub 直链 APK）/ "releases"（GitHub Releases 备用入口）
-    lanzouUrl   = https://ssrvray.lanzout.com/iXvS34kcpkeb （GuilaoWorkbench-v1.5.44.apk）
-    pagesApkUrl = https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44.apk
+    lanzouUrl   = https://ssrvray.lanzout.com/iXvS34kcpkeb （GuilaoWorkbench-v1.5.44-v70.apk，替换蓝奏云后以新分享链接为准）
+    pagesApkUrl = https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44-v70.apk
     versionUrl  = https://keith-dev26.github.io/Guilao-update/version.json
     releasesUrl = https://github.com/keith-dev26/Guilao-update/releases
   本地截图（放进同目录 assets/ 即可自动替换对应手机预览）：
@@ -2318,12 +2318,12 @@
           <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
         </div>
         <p class="hero-note">Android 7.0+ · 黑白液态玻璃 · 本地优先 · 蓝奏云 / GitHub 双通道下载</p>
-        <p class="beta-tip"><strong>设计师内测构建</strong>：建议重要量尺与报价数据及时导出备份，请以最新安装包为准。</p>
+        <p class="beta-tip"><strong>正式签名版 v1.5.44（versionCode 70）</strong>：切换正式签名，老用户需先导出备份并存相册，再卸载旧版重装本包，安装后导入备份恢复数据；此后正式签名版本可直接覆盖升级。</p>
       </div>
 
       <div class="hero-visual reveal delay-1">
         <div class="hero-chip chip-left"><small>当前尺寸</small>3200 mm</div>
-        <div class="hero-chip chip-right"><small>自动检查更新</small>构建号 <span data-version-code>69</span></div>
+        <div class="hero-chip chip-right"><small>自动检查更新</small>构建号 <span data-version-code>70</span></div>
         <div class="phone-shell hero-phone-screen">
           <div class="phone-screen">
             <img src="assets/app-home.png" alt="柜佬工作台首页：拍照标注、照片标注与最近项目" onerror="this.classList.add('is-hidden');this.nextElementSibling.classList.add('is-visible');">
@@ -2719,8 +2719,8 @@
             <span class="beta-badge"><span class="beta-dot" aria-hidden="true"></span>内测版 · Beta</span>
           </div>
           <h2>装进手机，马上开工。</h2>
-          <p class="copy-lead">蓝奏云通道提供最新安装包 v1.5.44；GitHub 保留固定直链与 Releases 备用入口。安装后可在 App 设置 → 检查更新里继续获取后续热更。</p>
-          <p class="beta-tip"><strong>设计师内测构建</strong>：建议重要量尺与报价数据做好导出备份，请以最新安装包为准。</p>
+          <p class="copy-lead">蓝奏云通道提供最新正式签名安装包 v1.5.44（versionCode 70）；GitHub 保留固定直链与 Releases 备用入口。安装后可在 App 设置 → 检查更新里继续获取后续热更。</p>
+          <p class="beta-tip"><strong>切换正式签名</strong>：老用户需先导出备份并存相册，再卸载旧版重装本包，安装后导入备份恢复数据；此后正式签名版本可直接覆盖升级。</p>
 
           <div class="source-switch" role="group" aria-label="下载源切换">
             <span class="source-label">下载源</span>
@@ -2728,7 +2728,7 @@
             <button class="source-option" type="button" data-source-mode="pages" aria-pressed="false">GitHub 直链</button>
             <button class="source-option" type="button" data-source-mode="releases" aria-pressed="false">GitHub Releases</button>
           </div>
-          <p class="source-status" id="sourceModeStatus">当前：蓝奏云（最新安装包） · 热更构建 68</p>
+          <p class="source-status" id="sourceModeStatus">当前：蓝奏云（最新安装包） · 热更构建 70</p>
           <p class="file-protocol-tip" id="fileProtocolTip" hidden>本地预览下部分浏览器会限制外链/下载，部署到 GitHub Pages 后正常</p>
 
           <div class="download-actions">
@@ -2749,15 +2749,15 @@
           <div class="version-grid" aria-live="polite">
             <div class="version-cell">
               <span>热更构建号 / versionCode</span>
-              <strong id="versionCodeText">69</strong>
+              <strong id="versionCodeText">70</strong>
             </div>
             <div class="version-cell">
               <span>最低壳版本 / minShellCode</span>
-              <strong id="minShellText">67</strong>
+              <strong id="minShellText">70</strong>
             </div>
             <div class="version-cell">
               <span>安装包文件</span>
-              <strong class="small" id="apkFileName">GuilaoWorkbench-v1.5.44.apk</strong>
+              <strong class="small" id="apkFileName">GuilaoWorkbench-v1.5.44-v70.apk</strong>
             </div>
             <div class="version-cell">
               <span>APK SHA-256</span>
@@ -2782,15 +2782,15 @@
             </li>
             <li>
               <strong>核对包名与版本</strong>
-              包名为 <code>com.guila.workbench</code>；安装前在系统安装页核对文件名与版本。当前页面优先显示 version.json 中的构建号，读取失败则回退内置 <code>versionCode: <span data-version-code>69</span></code>。
+              包名为 <code>com.guila.workbench</code>；安装前在系统安装页核对文件名与版本。当前页面优先显示 version.json 中的构建号，读取失败则回退内置 <code>versionCode: <span data-version-code>70</span></code>。
             </li>
             <li>
               <strong>微信里打不开？</strong>
               微信会拦截 APK 下载。点右上角「···」选择「在浏览器中打开」，或复制页面链接到系统浏览器再下载。
             </li>
             <li>
-              <strong>覆盖安装说明</strong>
-              同签名新版本可直接覆盖旧版，本地项目、照片与标注不会清除；重要项目仍建议先在 App 内导出备份。
+              <strong>覆盖安装说明（2026-12-21 切换正式签名）</strong>
+              切换正式签名，老用户需先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、把重要量尺照片「存相册」，再卸载旧版重装本包，安装后导入备份恢复项目、价格库、标注、功德与谁找我记录；此后正式签名版本可直接覆盖升级。
             </li>
           </ol>
         </aside>
@@ -2838,7 +2838,7 @@
         <h4>下载与仓库</h4>
         <ul>
           <li><a data-apk-link href="https://ssrvray.lanzout.com/iXvS34kcpkeb" target="_blank" rel="noopener noreferrer">下载 APK（蓝奏云）↗</a></li>
-          <li><a href="https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44.apk" target="_blank" rel="noopener noreferrer">GitHub 直链 APK v1.5.44 ↗</a></li>
+          <li><a href="https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44-v70.apk" target="_blank" rel="noopener noreferrer">GitHub 直链 APK v1.5.44（v70 正式签名）↗</a></li>
           <li><button class="footer-link-btn" type="button" data-guide-open>下载与安装指引</button></li>
           <li><a href="https://github.com/keith-dev26/Guilao-update/releases" target="_blank" rel="noopener noreferrer">备用 Releases 入口 ↗</a></li>
           <li><a href="https://keith-dev26.github.io/Guilao-update/version.json" target="_blank" rel="noopener noreferrer">更新清单 version.json ↗</a></li>
@@ -2888,11 +2888,11 @@
       </li>
       <li>
         <strong>核对包名与版本</strong>
-        <span>包名 <code>com.guila.workbench</code>；当前热更构建号 <b data-guide-version>67</b>，当前通道安装包 SHA-256 <b id="guideShaText">读取中…</b>。</span>
+        <span>包名 <code>com.guila.workbench</code>；当前热更构建号 <b data-guide-version>70</b>，当前通道安装包 SHA-256 <b id="guideShaText">读取中…</b>。</span>
       </li>
       <li>
-        <strong>覆盖安装不会清数据</strong>
-        <span>同签名 APK 可直接覆盖旧版，本地项目、照片与标注会保留；重要项目仍建议先在 App 内导出备份。</span>
+        <strong>老版本请先备份再换装</strong>
+        <span>2026-12-21 起切换正式签名：老用户需先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、重要量尺照片先「存相册」，再卸载旧版重装本包，安装后导入备份恢复数据；此后正式签名版本可直接覆盖安装。</span>
       </li>
     </ol>
     <div class="guide-current">
@@ -2937,16 +2937,16 @@
   var DOWNLOAD_CONFIG = {
     mode: "lanzou", // "lanzou" = 蓝奏云最新安装包（国内推荐）；"pages" = GitHub Release 直链；"releases" = GitHub Releases 备用入口
     lanzouUrl: "https://ssrvray.lanzout.com/iXvS34kcpkeb",
-    lanzouApkName: "GuilaoWorkbench-v1.5.44.apk",
+    lanzouApkName: "GuilaoWorkbench-v1.5.44-v70.apk",
     lanzouVersionLabel: "v1.5.44",
-    lanzouSha256: "cf37f4dbf28258444742188fe03e92b0c731a744cbde0bc2bc83c648c6ae0098",
-    pagesApkUrl: "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44.apk",
+    lanzouSha256: "756d97f17feed109a1896c4ac90208f7c77104736b22b0c22c05544aad60c6e1",
+    pagesApkUrl: "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44-v70.apk",
     versionUrl: "https://keith-dev26.github.io/Guilao-update/version.json",
     releasesUrl: "https://github.com/keith-dev26/Guilao-update/releases",
     releasesApkUrl: "", // 可选固定 Releases 资产直链；留空时回退到 releasesUrl 页面（version.json 不修改下载地址）
-    fallbackVersionCode: 69,
-    fallbackMinShellCode: 67,
-    fallbackApkName: "GuilaoWorkbench-v1.5.44.apk",
+    fallbackVersionCode: 70,
+    fallbackMinShellCode: 70,
+    fallbackApkName: "GuilaoWorkbench-v1.5.44-v70.apk",
     screenshots: {
       measure: "assets/shot-measure.png",
       pricing: "assets/shot-pricing.png",
