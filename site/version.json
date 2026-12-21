@@ -1,0 +1,30 @@
+{
+  "versionCode": 73,
+  "versionName": "1.6",
+  "minShellCode": 73,
+  "forceUpdate": false,
+  "changelog": [
+    "v1.6 / versionCode 73 正式签名版：对外展示版本统一升级为 1.6，正式签名与 v72 保持一致",
+    "延续拍照取消误跳相册修复、项目照片长按多选与导出 PDF、门店名片与一键导航（高德/百度/腾讯/系统地图）",
+    "大图 EXIF 方向校正与导出尺寸上限、缩放与内存回收优化，降低 OOM 与发送失败",
+    "官网、GitHub Pages、GitHub Release 与 version.json 全链路同步 1.6 下载入口"
+  ],
+  "webBundleUrl": "https://guilao.top/guilao-web-73.zip",
+  "webSha256": "54e44889a3f926a96707e2d5463ce8082816cca5d36e38aab804f4cbb30f6fc6",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+  "apkUrls": [
+    "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6/GuilaoWorkbench-v1.6.apk"
+  ],
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6/GuilaoWorkbench-v1.6.apk",
+  "lanzouUrl": "",
+  "mirrorUrl": "",
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iUJ8f4kfv6li",
+  "lanzouLegacyVersion": "1.5.46",
+  "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新 1.6 链接",
+  "apkSize": 2942294,
+  "apkSha256": "32b477a3ce7c3f771dbad5e5b77ab2c4a91a3077e4d649fc5d0f7149d6b4e02e"
+}
