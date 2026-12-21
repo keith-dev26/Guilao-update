@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
 <title>柜佬 · 全屋定制设计师工作台</title>
+<link rel="canonical" href="https://guilao.top/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guilao.top/">
+<meta property="og:site_name" content="柜佬工作台">
+<meta property="og:image" content="https://guilao.top/site/assets/app-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(function(){
+  try{
+    // 新短域名下旧 /site/index.html 路径自动回到官网根地址；github.io 旧路径继续兼容展示
+    if(location.hostname === 'guilao.top' && location.pathname.indexOf('/site/') === 0){
+      location.replace('https://guilao.top/' + location.search + location.hash);
+    }
+  }catch(e){}
+})();
+</script>
 <meta name="description" content="柜佬是面向全屋定制设计师的现场量尺、报价与资料工作台：项目阶段追踪、触觉量尺照片标注、投影面积算价器、参考图库与静心堂木鱼。">
 <meta property="og:title" content="柜佬 · 全屋定制设计师工作台">
 <meta property="og:description" content="量尺、算价、资料，一台手机收好。蓝奏云 / GitHub 下载 APK，离线也能用。">
@@ -15,10 +31,10 @@
   需要替换的下载配置在页面底部 <script> 的 DOWNLOAD_CONFIG 对象中：
     mode        = "lanzou"（蓝奏云最新安装包，国内推荐）/ "pages"（GitHub 直链 APK）/ "releases"（GitHub Releases 备用入口）
     lanzouUrl   = https://ssrvray.lanzout.com/iRnFJ4ke9bfe （GuilaoWorkbench-v1.5.45-v71.apk，蓝奏云新分享链接已替换）
-    pagesApkUrl = https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.45-v71.apk
-    versionUrl  = https://keith-dev26.github.io/Guilao-update/version.json
+    pagesApkUrl = https://guilao.top/GuilaoWorkbench-v1.5.45-v71.apk
+    versionUrl  = https://guilao.top/version.json（兜底：https://keith-dev26.github.io/Guilao-update/version.json）
     releasesUrl = https://github.com/keith-dev26/Guilao-update/releases
-  本地截图（放进同目录 assets/ 即可自动替换对应手机预览）：
+  本地截图（放进同目录 assets/ 或根目录 site/assets/ 即可自动替换对应手机预览）：
     assets/app-home.png        首页/Banner 截图
     assets/shot-measure.png    量尺标注预览
     assets/shot-pricing.png    算价台预览
@@ -2267,6 +2283,140 @@
     .dock{gap:1px;padding:5px}
     .dock a svg{width:16px;height:16px}
   }
+  /* ===== 内测交流群二维码 ===== */
+  .hero-community-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:13px;
+    padding:7px 13px;
+    border-radius:999px;
+    background:rgba(255,255,255,.56);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    font-size:12px;
+    font-weight:600;
+    text-decoration:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,background .22s;
+  }
+  .hero-community-link svg{width:14px;height:14px;flex:0 0 auto}
+  .hero-community-link:hover{
+    border-color:rgba(0,0,0,.24);
+    background:rgba(255,255,255,.86);
+    transform:translateY(-1px);
+  }
+  .community-grid{
+    max-width:860px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:22px;
+    align-items:stretch;
+  }
+  .community-card{
+    position:relative;
+    overflow:hidden;
+    padding:24px 24px 22px;
+    border-radius:28px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.76);
+    box-shadow:0 20px 48px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.94);
+    -webkit-backdrop-filter:saturate(170%) blur(22px);
+    backdrop-filter:saturate(170%) blur(22px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  .community-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(132deg,rgba(255,255,255,.52),transparent 34%,transparent 72%,rgba(255,255,255,.2));
+  }
+  .community-card-head{position:relative;z-index:1;max-width:340px}
+  .community-tag{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:4px 10px;
+    border-radius:999px;
+    background:#1d1d1f;
+    color:#fff;
+    font-family:var(--font-num);
+    font-size:10.5px;
+    font-weight:650;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .community-card h3{
+    margin:11px 0 0;
+    font-size:22px;
+    line-height:1.25;
+    letter-spacing:-.03em;
+    font-weight:700;
+  }
+  .community-card p{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  .community-qr-frame{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:310px;
+    height:380px;
+    margin:18px auto 0;
+    padding:10px;
+    border-radius:24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid;
+  }
+  .community-qr-frame img{
+    display:block;
+    width:auto;
+    max-width:100%;
+    height:100%;
+    object-fit:contain;
+    border-radius:16px;
+  }
+  .community-qr-frame.is-dark{
+    background:#141416;
+    border-color:rgba(255,255,255,.16);
+    box-shadow:0 18px 38px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .community-qr-frame.is-light{
+    background:#fff;
+    border-color:rgba(0,0,0,.12);
+    box-shadow:0 18px 38px rgba(0,0,0,.08),inset 0 1px 0 #fff;
+  }
+  .community-card .community-qr-note{
+    position:relative;
+    z-index:1;
+    margin-top:14px;
+    color:var(--faint);
+    font-size:11px;
+    line-height:1.6;
+  }
+  @media (max-width:760px){
+    .community-grid{grid-template-columns:1fr;max-width:420px}
+  }
+  @media (max-width:600px){
+    .community-card{padding:20px 16px 18px;border-radius:24px}
+    .community-card h3{font-size:20px}
+    .community-qr-frame{height:360px;max-width:290px;padding:9px;border-radius:20px}
+    .community-qr-frame img{border-radius:13px}
+    .hero-community-link{margin-top:11px}
+  }
 </style>
 </head>
 <body>
@@ -2317,6 +2467,11 @@
           </a>
           <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
         </div>
+        <a class="hero-community-link" href="#community" aria-label="加群交流，查看柜佬内测交流群二维码">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg>
+          <span>加群交流</span>
+          <span aria-hidden="true">↓</span>
+        </a>
         <p class="hero-note">Android 7.0+ · 黑白液态玻璃 · 本地优先 · 蓝奏云 / GitHub 双通道下载</p>
         <p class="beta-tip"><strong>正式签名版 v1.5.45（versionCode 71）</strong>：与 v70 为同一正式签名，可直接覆盖安装，无需卸载重装；新增 App 内直接下载更新、SHA-256 校验与 FileProvider 安装，更新更省心。</p>
       </div>
@@ -2741,7 +2896,7 @@
           </div>
 
           <div class="download-links">
-            <a id="versionFeedLink" href="https://keith-dev26.github.io/Guilao-update/version.json" target="_blank" rel="noopener noreferrer">查看更新清单 version.json ↗</a>
+            <a id="versionFeedLink" href="https://guilao.top/version.json" target="_blank" rel="noopener noreferrer">查看更新清单 version.json ↗</a>
             <a href="https://github.com/keith-dev26/Guilao-update" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
             <a href="https://ssrvray.lanzout.com/iRnFJ4ke9bfe" target="_blank" rel="noopener noreferrer">蓝奏云分享页 ↗</a>
           </div>
@@ -2764,7 +2919,7 @@
               <strong class="small" id="apkShaText">内置版本 · 读取中</strong>
             </div>
           </div>
-          <p class="feed-status" id="feedStatus">正在尝试读取 GitHub Pages 上的 version.json…</p>
+          <p class="feed-status" id="feedStatus">正在读取更新清单 version.json…</p>
           <p class="verify-hint" id="downloadCheckHint">校验提示：读取 version.json 后显示热更构建号与安装包 SHA-256；失败时回退内置版本信息。</p>
 
           <div class="wechat-tip" id="wechatTip" role="note">
@@ -2789,8 +2944,8 @@
               微信会拦截 APK 下载。点右上角「···」选择「在浏览器中打开」，或复制页面链接到系统浏览器再下载。
             </li>
             <li>
-              <strong>覆盖安装说明（2026-12-21 切换正式签名）</strong>
-              切换正式签名，老用户需先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、把重要量尺照片「存相册」，再卸载旧版重装本包，安装后导入备份恢复项目、价格库、标注、功德与谁找我记录；此后正式签名版本可直接覆盖升级。
+              <strong>覆盖安装说明</strong>
+              v70 → v71 为同一正式签名，可直接覆盖安装，无需卸载重装。更早调试签名/旧签名用户请先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、把重要量尺照片「存相册」，再卸载旧版重装本包，安装后导入备份恢复项目、价格库、标注、功德与谁找我记录。
             </li>
           </ol>
         </aside>
@@ -2820,6 +2975,43 @@
       </div>
     </div>
   </section>
+
+  <!-- ===== 加入内测交流群 ===== -->
+  <section class="section tone-white community-section" id="community">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="kicker">BETA COMMUNITY</p>
+        <h2>加入柜佬内测交流群</h2>
+        <p class="section-lead">扫码进群，反馈 Bug、获取更新通知，和全屋定制同行一起交流。群码过期或满人时，直接加群主拉你进群。</p>
+      </div>
+
+      <div class="community-grid">
+        <article class="community-card reveal" aria-labelledby="communityGroupTitle">
+          <div class="community-card-head">
+            <span class="community-tag">微信群 · 7 天有效</span>
+            <h3 id="communityGroupTitle">扫码直接进群</h3>
+            <p>反馈 Bug、获取更新通知与全屋定制交流<br>（群码 7 天有效，本码 12月28日前有效）</p>
+          </div>
+          <div class="community-qr-frame is-dark">
+            <img src="assets/wechat-group.jpg" alt="柜佬内测交流微信群二维码，群聊：柜佬内测交流群，本码 12月28日前有效" loading="lazy" decoding="async">
+          </div>
+          <p class="community-qr-note">微信长按识别二维码，或在微信扫一扫中打开</p>
+        </article>
+
+        <article class="community-card reveal delay-1" aria-labelledby="communityOwnerTitle">
+          <div class="community-card-head">
+            <span class="community-tag">个人微信 · 长期有效</span>
+            <h3 id="communityOwnerTitle">群码过期/满人？加群主拉你</h3>
+            <p>备注“柜佬”，也可私信小红书 @木作研究设</p>
+          </div>
+          <div class="community-qr-frame is-light">
+            <img src="assets/wechat-owner.jpg" alt="群主木作葛工个人微信二维码，白色背景，长期有效兜底，添加时请备注柜佬" loading="lazy" decoding="async">
+          </div>
+          <p class="community-qr-note">微信扫码或长按识别，添加时请备注“柜佬”</p>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- ===== 页脚 ===== -->
@@ -2838,10 +3030,10 @@
         <h4>下载与仓库</h4>
         <ul>
           <li><a data-apk-link href="https://ssrvray.lanzout.com/iRnFJ4ke9bfe" target="_blank" rel="noopener noreferrer">下载 APK（蓝奏云）↗</a></li>
-          <li><a href="https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.45-v71.apk" target="_blank" rel="noopener noreferrer">GitHub 直链 APK v1.5.45（v71 正式签名）↗</a></li>
+          <li><a href="https://guilao.top/GuilaoWorkbench-v1.5.45-v71.apk" target="_blank" rel="noopener noreferrer">官网直链 APK v1.5.45（v71 正式签名）↗</a></li>
           <li><button class="footer-link-btn" type="button" data-guide-open>下载与安装指引</button></li>
           <li><a href="https://github.com/keith-dev26/Guilao-update/releases" target="_blank" rel="noopener noreferrer">备用 Releases 入口 ↗</a></li>
-          <li><a href="https://keith-dev26.github.io/Guilao-update/version.json" target="_blank" rel="noopener noreferrer">更新清单 version.json ↗</a></li>
+          <li><a href="https://guilao.top/version.json" target="_blank" rel="noopener noreferrer">更新清单 version.json ↗</a></li>
           <li><a href="https://github.com/keith-dev26/Guilao-update" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a></li>
         </ul>
       </div>
@@ -2862,7 +3054,7 @@
 
     <div class="footer-bottom">
       <span>© <span id="year">2026</span> 柜佬 · Android 应用</span>
-      <span>全屋定制设计师工作台</span>
+      <span><a href="https://guilao.top">guilao.top</a> · 全屋定制设计师工作台</span>
     </div>
   </div>
 </footer>
@@ -2888,7 +3080,7 @@
       </li>
       <li>
         <strong>核对包名与版本</strong>
-        <span>包名 <code>com.guila.workbench</code>；当前热更构建号 <b data-guide-version>70</b>，当前通道安装包 SHA-256 <b id="guideShaText">读取中…</b>。</span>
+        <span>包名 <code>com.guila.workbench</code>；当前热更构建号 <b data-guide-version>71</b>，当前通道安装包 SHA-256 <b id="guideShaText">读取中…</b>。</span>
       </li>
       <li>
         <strong>老版本请先备份再换装</strong>
@@ -2940,10 +3132,11 @@
     lanzouApkName: "GuilaoWorkbench-v1.5.45-v71.apk",
     lanzouVersionLabel: "v1.5.45",
     lanzouSha256: "1ae50641d809ec9a81c9fe6d86813a9c2a8855c8eb63580bcceefc803c9fc2fd",
-    pagesApkUrl: "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.45-v71.apk",
-    versionUrl: "https://keith-dev26.github.io/Guilao-update/version.json",
+    pagesApkUrl: "https://guilao.top/GuilaoWorkbench-v1.5.45-v71.apk",
+    versionUrl: "https://guilao.top/version.json",
+    versionFallbackUrls: ["https://keith-dev26.github.io/Guilao-update/version.json"],
     releasesUrl: "https://github.com/keith-dev26/Guilao-update/releases",
-    releasesApkUrl: "", // 可选固定 Releases 资产直链；留空时回退到 releasesUrl 页面（version.json 不修改下载地址）
+    releasesApkUrl: "https://github.com/keith-dev26/Guilao-update/releases/download/v1.5.45-v71/GuilaoWorkbench-v1.5.45-v71.apk",
     fallbackVersionCode: 71,
     fallbackMinShellCode: 71,
     fallbackApkName: "GuilaoWorkbench-v1.5.45-v71.apk",
@@ -3085,7 +3278,7 @@
     var statusEl = $("#feedStatus");
     if(statusEl){
       if(DOWNLOAD_STATE.fromFeed){
-        statusEl.textContent = "已读取 GitHub Pages 上的 version.json · versionCode " + code + " / minShellCode " + minShell;
+        statusEl.textContent = "已读取更新清单 version.json · versionCode " + code + " / minShellCode " + minShell;
       }else{
         statusEl.textContent = "已使用内置版本信息（versionCode: " + code + "），不影响下载。";
       }
@@ -3104,37 +3297,42 @@
       applyBuiltInVersion();
       return;
     }
-    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function(){
-      if(controller) controller.abort();
-    }, 3500);
-
-    fetch(DOWNLOAD_CONFIG.versionUrl + "?t=" + Date.now(), {
-      method: "GET",
-      cache: "no-store",
-      signal: controller ? controller.signal : undefined
-    }).then(function(res){
-      if(!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    }).then(function(data){
-      clearTimeout(timer);
-      var raw = data && typeof data === "object" ? data : {};
-      var codeNum = Number(raw.versionCode);
-      if(!Number.isFinite(codeNum) || codeNum <= 0) throw new Error("invalid versionCode");
-      var minNum = Number(raw.minShellCode);
-      DOWNLOAD_STATE.versionData = {
-        versionCode: Math.floor(codeNum),
-        minShellCode: Number.isFinite(minNum) ? Math.floor(minNum) : DOWNLOAD_CONFIG.fallbackMinShellCode,
-        apkSha256: typeof raw.apkSha256 === "string" ? raw.apkSha256 : "",
-        apkUrl: typeof raw.apkUrl === "string" ? raw.apkUrl : "",
-        webBundleUrl: typeof raw.webBundleUrl === "string" ? raw.webBundleUrl : ""
-      };
-      DOWNLOAD_STATE.fromFeed = true;
-      applyVersionState();
-    }).catch(function(){
-      clearTimeout(timer);
-      applyBuiltInVersion();
-    });
+    var urls = [DOWNLOAD_CONFIG.versionUrl].concat(DOWNLOAD_CONFIG.versionFallbackUrls || []);
+    function tryAt(index){
+      if(index >= urls.length){ applyBuiltInVersion(); return; }
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = setTimeout(function(){
+        if(controller) controller.abort();
+      }, 3500);
+      var base = urls[index];
+      fetch(base + (base.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      }).then(function(res){
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function(data){
+        clearTimeout(timer);
+        var raw = data && typeof data === "object" ? data : {};
+        var codeNum = Number(raw.versionCode);
+        if(!Number.isFinite(codeNum) || codeNum <= 0) throw new Error("invalid versionCode");
+        var minNum = Number(raw.minShellCode);
+        DOWNLOAD_STATE.versionData = {
+          versionCode: Math.floor(codeNum),
+          minShellCode: Number.isFinite(minNum) ? Math.floor(minNum) : DOWNLOAD_CONFIG.fallbackMinShellCode,
+          apkSha256: typeof raw.apkSha256 === "string" ? raw.apkSha256 : "",
+          apkUrl: typeof raw.apkUrl === "string" ? raw.apkUrl : "",
+          webBundleUrl: typeof raw.webBundleUrl === "string" ? raw.webBundleUrl : ""
+        };
+        DOWNLOAD_STATE.fromFeed = true;
+        applyVersionState();
+      }).catch(function(){
+        clearTimeout(timer);
+        tryAt(index + 1);
+      });
+    }
+    tryAt(0);
   }
 
   /* ===== 交互预览：标签切换 ===== */
