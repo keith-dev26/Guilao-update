@@ -1,17 +1,15 @@
 {
-  "versionCode": 69,
-  "minShellCode": 67,
+  "versionCode": 70,
+  "minShellCode": 70,
   "forceUpdate": false,
   "changelog": [
-    "上传修复：未选择照片时禁止保存，不再生成占位假照片；原图写入失败的重试改用本次上传的固定副本，避免重开弹窗或连续选图时丢原图、串图",
-    "存储一致性：缩略图改为 IndexedDB 写成功后再切换 thumbKey 并落盘，写失败保留 base64 兜底；首次保存失败不再留下孤儿缩略图或原图",
-    "原图重试：已删除照片的待重试原图不再重新写回本机；写入期间删除也会立即清理；达到重试上限的缩略图不再驱动 8 秒定时器空转",
-    "照片文件夹：修复「现场照片」被改名后删除当前文件夹会把照片移进已删除分类的问题；删除提示动态显示实际回落文件夹",
-    "版本与更新：网页与 Android 壳版本升至 v1.5.44 / versionCode 69，APK 沿用同一签名支持覆盖安装；热更包 guilao-web-69.zip 与新版 APK 同步更新",
-    "兼容性：保持黑白玻璃视觉、voicepack.js 与 AndroidBridge 协议不变，本地项目、照片与快照数据结构兼容旧版"
+    "正式签名版 v1.5.44 / versionCode 70：切换正式签名；旧版（含调试签名与旧签名 69）无法直接覆盖安装，请先备份再卸载重装",
+    "迁移提示：老用户请先在旧版「设置 → 本机快照与数据备份」保存快照并导出备份、重要量尺照片先存相册，再卸载旧版安装新包，安装后导入备份恢复项目、价格库、标注、功德与谁找我记录",
+    "安全加固：关闭明文流量并启用 networkSecurityConfig（仅本地虚拟域与 GitHub 热更域 HTTPS，无明文例外），allowBackup=false，WebView 权限仅允许相机，拒绝未授权权限请求",
+    "热更包 guilao-web-69.zip 保持不变；安装正式签名版后，后续正式签名版本可直接覆盖升级"
   ],
   "webBundleUrl": "https://keith-dev26.github.io/Guilao-update/guilao-web-69.zip",
   "webSha256": "5ea9c8193b298fb6d7332f5d8f3aec13df3ede5ea78c7f43920df259064a3072",
-  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44.apk",
-  "apkSha256": "cf37f4dbf28258444742188fe03e92b0c731a744cbde0bc2bc83c648c6ae0098"
+  "apkUrl": "https://keith-dev26.github.io/Guilao-update/GuilaoWorkbench-v1.5.44-v70.apk",
+  "apkSha256": "756d97f17feed109a1896c4ac90208f7c77104736b22b0c22c05544aad60c6e1"
 }
