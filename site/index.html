@@ -31,7 +31,7 @@
   需要替换的下载配置在页面底部 <script> 的 DOWNLOAD_CONFIG 对象中：
     mode        = "lanzou"（蓝奏云最新安装包，国内推荐）/ "pages"（GitHub 直链 APK）/ "releases"（GitHub Releases 备用入口）
     lanzouUrl   = https://ssrvray.lanzout.com/iQNDC4kfwfvi （v1.6 蓝奏云备用链接；旧链接 https://ssrvray.lanzout.com/iUJ8f4kfv6li 仅作历史留档）
-    pagesApkUrl = https://guilao.top/GuilaoWorkbench-v1.6.apk
+    pagesApkUrl = https://guilao.top/GuilaoWorkbench-v1.6.1.apk
     versionUrl  = https://guilao.top/version.json（兜底：https://keith-dev26.github.io/Guilao-update/version.json）
     releasesUrl = https://github.com/keith-dev26/Guilao-update/releases
   本地截图（放进同目录 assets/ 或根目录 site/assets/ 即可自动替换对应手机预览）：
@@ -2436,7 +2436,7 @@
       <a href="#preview">预览</a>
       <a href="#download">下载</a>
     </div>
-    <a class="nav-cta" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">下载 APK</a>
+    <a class="nav-cta" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.1.apk" target="_blank" rel="noopener noreferrer">下载 APK</a>
   </nav>
 </header>
 
@@ -2461,9 +2461,9 @@
         <h1><span class="h-line">量尺、算价、资料，</span><span class="h-line soft">一台手机收好。</span></h1>
         <p class="hero-lead">面向全屋定制设计师的现场量尺、报价与资料工作台。拍照即标注，项目按年月归档，投影面积当场估算，离线也能用。</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.1.apk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
-            <span data-download-label>下载最新 APK（直链）</span><span class="btn-meta" data-download-meta>v1.6</span>
+            <span data-download-label>下载最新 APK（直链）</span><span class="btn-meta" data-download-meta>v1.6.1</span>
           </a>
           <a class="btn btn-ghost" href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云备用下载</a>
             <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
@@ -2474,12 +2474,12 @@
           <span aria-hidden="true">↓</span>
         </a>
         <p class="hero-note">Android 7.0+ · 黑白液态玻璃 · 本地优先 · 蓝奏云 / GitHub 双通道下载</p>
-        <p class="beta-tip"><strong>正式签名版 v1.6（versionCode 73）</strong>：与 v72 为同一正式签名，可直接覆盖安装，无需卸载重装；延续拍照取消误跳相册修复、项目照片长按多选与导出 PDF、门店名片与一键导航、大图缩放与内存优化，对外展示统一升级为 1.6。</p>
+        <p class="beta-tip"><strong>正式签名版 v1.6.1（versionCode 74）</strong>：与 v73 为同一正式签名，可直接覆盖安装，无需卸载重装；修复标注台操作历史栈撤销、吸附持久化、启动闪白、拍照后台回收与多项原生/下载健壮性问题。</p>
       </div>
 
       <div class="hero-visual reveal delay-1">
         <div class="hero-chip chip-left"><small>当前尺寸</small>3200 mm</div>
-        <div class="hero-chip chip-right"><small>自动检查更新</small>构建号 <span data-version-code>73</span></div>
+        <div class="hero-chip chip-right"><small>自动检查更新</small>构建号 <span data-version-code>74</span></div>
         <div class="phone-shell hero-phone-screen">
           <div class="phone-screen">
             <img src="assets/app-home.png" alt="柜佬工作台首页：拍照标注、照片标注与最近项目" onerror="this.classList.add('is-hidden');this.nextElementSibling.classList.add('is-visible');">
@@ -2875,9 +2875,9 @@
             <span class="beta-badge"><span class="beta-dot" aria-hidden="true"></span>内测版 · Beta</span>
           </div>
           <h2>装进手机，马上开工。</h2>
-          <p class="copy-lead">主按钮提供最新正式签名 APK 直链（v1.6 / versionCode 73）；GitHub Releases 作为备用下载通道，蓝奏云旧链仅作历史留档。安装后打开 App 会自动检查版本，也可在更新弹窗内直接下载并拉起安装后续更新。</p>
-          <p class="beta-tip"><strong>覆盖安装说明</strong>：v73 → v73 为同一正式签名，可直接覆盖安装，无需卸载重装。更早调试签名或旧签名用户仍需先导出备份、量尺原图存相册，再卸载重装本包。</p>
-          <p class="beta-tip" id="versionChangelogTip"><strong>v1.6 更新日志</strong><br>· 对外展示版本统一升级为 1.6（versionCode 73），正式签名与 v72 保持一致<br>· 延续拍照取消误跳相册修复、照片长按多选与导出 PDF、门店名片与一键导航<br>· 大图 EXIF 方向校正与尺寸上限、缩放与内存回收优化，降低 OOM 与发送失败<br>· 官网、GitHub Pages 与 version.json 全链路同步 1.6 下载入口</p>
+          <p class="copy-lead">主按钮提供最新正式签名 APK 直链（v1.6.1 / versionCode 74）；GitHub Releases 作为备用下载通道，蓝奏云旧链仅作历史留档。安装后打开 App 会自动检查版本，也可在更新弹窗内直接下载并拉起安装后续更新。</p>
+          <p class="beta-tip"><strong>覆盖安装说明</strong>：v73 → v74 为同一正式签名，可直接覆盖安装，无需卸载重装。更早调试签名或旧签名用户仍需先导出备份、量尺原图存相册，再卸载重装本包。</p>
+          <p class="beta-tip" id="versionChangelogTip"><strong>v1.6.1 更新日志</strong><br>· v1.6.1 / versionCode 74 正式签名版，与 v73 同签名可直接覆盖安装<br>· 修复标注台「撤销」改为操作历史栈（最多 30 步），支持撤销新增、拖动、编辑、删除与改样式<br>· 修复自动吸附开关持久化、深色模式启动闪白、开屏动画清理与非强制更新弹窗遮罩关闭<br>· 原生版本号动态读取；修复拍照后台丢图、存相册空流残留、临时缓存清理、307/308 重定向与壳更新备用链</p>
 
           <div class="source-switch" role="group" aria-label="下载源切换">
             <span class="source-label">下载源</span>
@@ -2885,14 +2885,14 @@
             <button class="source-option is-active" type="button" data-source-mode="pages" aria-pressed="true">GitHub 直链</button>
             <button class="source-option" type="button" data-source-mode="releases" aria-pressed="false">GitHub Releases</button>
           </div>
-          <p class="source-status" id="sourceModeStatus">当前：GitHub 直链 APK · 热更构建 73</p>
+          <p class="source-status" id="sourceModeStatus">当前：GitHub 直链 APK · 热更构建 74</p>
           <p class="file-protocol-tip" id="fileProtocolTip" hidden>本地预览下部分浏览器会限制外链/下载，部署到 GitHub Pages 后正常</p>
 
-          <p class="beta-tip legacy-link-note"><strong>旧链接说明</strong>：旧链接仅作历史留档，新装/升级请走最新 1.6 链接。</p>
+          <p class="beta-tip legacy-link-note"><strong>旧链接说明</strong>：旧链接仅作历史留档，新装/升级请走最新版。</p>
           <div class="download-actions">
-            <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.1.apk" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
-              <span data-download-label>下载最新 APK（直链）</span><span class="btn-meta" data-download-meta>v1.6</span>
+              <span data-download-label>下载最新 APK（直链）</span><span class="btn-meta" data-download-meta>v1.6.1</span>
             </a>
             <a class="btn btn-ghost" href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云备用下载</a>
             <button class="btn btn-ghost" type="button" data-guide-open>下载指引</button>
@@ -2902,21 +2902,21 @@
           <div class="download-links">
             <a id="versionFeedLink" href="https://guilao.top/version.json" target="_blank" rel="noopener noreferrer">查看更新清单 version.json ↗</a>
             <a href="https://github.com/keith-dev26/Guilao-update" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
-            <a href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云分享页（v1.6）↗</a>
+            <a href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云分享页（v1.6 旧链留档）↗</a>
           </div>
 
           <div class="version-grid" aria-live="polite">
             <div class="version-cell">
               <span>热更构建号 / versionCode</span>
-              <strong id="versionCodeText">73</strong>
+              <strong id="versionCodeText">74</strong>
             </div>
             <div class="version-cell">
               <span>最低壳版本 / minShellCode</span>
-              <strong id="minShellText">73</strong>
+              <strong id="minShellText">74</strong>
             </div>
             <div class="version-cell">
               <span>安装包文件</span>
-              <strong class="small" id="apkFileName">GuilaoWorkbench-v1.6.apk</strong>
+              <strong class="small" id="apkFileName">GuilaoWorkbench-v1.6.1.apk</strong>
             </div>
             <div class="version-cell">
               <span>APK SHA-256</span>
@@ -3034,9 +3034,9 @@
         <h4>下载与仓库</h4>
         <ul>
           <li><a data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">下载最新 APK（官网直链）↗</a></li>
-          <li><a href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云备用下载（v1.6）↗</a></li>
+          <li><a href="https://ssrvray.lanzout.com/iQNDC4kfwfvi" target="_blank" rel="noopener noreferrer">蓝奏云旧链（v1.6 留档）↗</a></li>
           <li><a href="https://ssrvray.lanzout.com/iUJ8f4kfv6li" target="_blank" rel="noopener noreferrer">蓝奏云旧链（v1.5.46 留档）↗</a></li>
-          <li><a href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">官网直链 APK v1.6（v71 正式签名）↗</a></li>
+          <li><a href="https://guilao.top/GuilaoWorkbench-v1.6.1.apk" target="_blank" rel="noopener noreferrer">官网直链 APK v1.6.1（v74 正式签名）↗</a></li>
           <li><button class="footer-link-btn" type="button" data-guide-open>下载与安装指引</button></li>
           <li><a href="https://github.com/keith-dev26/Guilao-update/releases" target="_blank" rel="noopener noreferrer">备用 Releases 入口 ↗</a></li>
           <li><a href="https://guilao.top/version.json" target="_blank" rel="noopener noreferrer">更新清单 version.json ↗</a></li>
@@ -3098,7 +3098,7 @@
       <strong id="guideSourceText">蓝奏云（最新安装包）</strong>
     </div>
     <div class="guide-actions">
-      <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.apk" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-primary" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.1.apk" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4.5 19.5h15"/></svg>
         <span data-download-label>下载最新 APK（直链）</span>
       </a>
@@ -3138,14 +3138,14 @@
     lanzouApkName: "GuilaoWorkbench-v1.6.apk",
     lanzouVersionLabel: "v1.6",
     lanzouSha256: "32b477a3ce7c3f771dbad5e5b77ab2c4a91a3077e4d649fc5d0f7149d6b4e02e",
-    pagesApkUrl: "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+    pagesApkUrl: "https://guilao.top/GuilaoWorkbench-v1.6.1.apk",
     versionUrl: "https://guilao.top/version.json",
     versionFallbackUrls: ["https://keith-dev26.github.io/Guilao-update/version.json"],
     releasesUrl: "https://github.com/keith-dev26/Guilao-update/releases",
-    releasesApkUrl: "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6/GuilaoWorkbench-v1.6.apk",
-    fallbackVersionCode: 73,
-    fallbackMinShellCode: 73,
-    fallbackApkName: "GuilaoWorkbench-v1.6.apk",
+    releasesApkUrl: "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.1/GuilaoWorkbench-v1.6.1.apk",
+    fallbackVersionCode: 74,
+    fallbackMinShellCode: 74,
+    fallbackApkName: "GuilaoWorkbench-v1.6.1.apk",
     screenshots: {
       measure: "assets/shot-measure.png",
       pricing: "assets/shot-pricing.png",

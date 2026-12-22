@@ -1,30 +1,31 @@
 {
-  "versionCode": 73,
-  "versionName": "1.6",
-  "minShellCode": 73,
+  "versionCode": 74,
+  "versionName": "1.6.1",
+  "minShellCode": 74,
   "forceUpdate": false,
   "changelog": [
-    "v1.6 / versionCode 73 正式签名版：对外展示版本统一升级为 1.6，正式签名与 v72 保持一致",
-    "延续拍照取消误跳相册修复、项目照片长按多选与导出 PDF、门店名片与一键导航（高德/百度/腾讯/系统地图）",
-    "大图 EXIF 方向校正与导出尺寸上限、缩放与内存回收优化，降低 OOM 与发送失败",
-    "官网、GitHub Pages、GitHub Release 与 version.json 全链路同步 1.6 下载入口"
+    "v1.6.1 / versionCode 74 正式签名版：与 v73 同签名，可直接覆盖安装",
+    "修复标注台「撤销」逻辑，改为操作历史栈（最多 30 步），支持撤销新增、拖动、编辑、删除与改样式",
+    "修复自动吸附开关不持久化、深色模式启动瞬间系统栏闪白、开屏动画未及时清理、非强制更新弹窗遮罩无法关闭",
+    "原生版本号改为动态读取 PackageInfo；修复拍照后台被回收丢图、相机 Intent 权限兼容、存相册空流残留脏记录",
+    "修复分享/打开临时缓存不清理与同名覆盖、Android 9 及以下下载同名覆盖；APK/热更支持 307/308 重定向与壳更新备用链回退"
   ],
-  "webBundleUrl": "https://guilao.top/guilao-web-73.zip",
-  "webSha256": "54e44889a3f926a96707e2d5463ce8082816cca5d36e38aab804f4cbb30f6fc6",
-  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
-  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
-  "url": "https://guilao.top/GuilaoWorkbench-v1.6.apk",
+  "webBundleUrl": "https://guilao.top/guilao-web-74.zip",
+  "webSha256": "cb5f0938667aec6aecd3a67ce103960ac60c0f469bdb13c6c78daf001dfddba7",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.1.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.1.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.6.1.apk",
   "apkUrls": [
-    "https://guilao.top/GuilaoWorkbench-v1.6.apk",
-    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6/GuilaoWorkbench-v1.6.apk"
+    "https://guilao.top/GuilaoWorkbench-v1.6.1.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.1/GuilaoWorkbench-v1.6.1.apk"
   ],
-  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6",
-  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6/GuilaoWorkbench-v1.6.apk",
-  "lanzouUrl": "https://ssrvray.lanzout.com/iQNDC4kfwfvi",
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.1",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.1/GuilaoWorkbench-v1.6.1.apk",
+  "lanzouUrl": "",
   "mirrorUrl": "",
-  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iUJ8f4kfv6li",
-  "lanzouLegacyVersion": "1.5.46",
-  "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新 1.6 链接",
-  "apkSize": 2942294,
-  "apkSha256": "32b477a3ce7c3f771dbad5e5b77ab2c4a91a3077e4d649fc5d0f7149d6b4e02e"
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iQNDC4kfwfvi",
+  "lanzouLegacyVersion": "1.6",
+  "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新版",
+  "apkSize": 2944142,
+  "apkSha256": "182e0e77b2cc7018e6b60bec5f76ff2c012f6f75bd00f373382017b6e1f8caf0"
 }
