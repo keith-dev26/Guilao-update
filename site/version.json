@@ -1,31 +1,30 @@
 {
-  "versionCode": 75,
-  "versionName": "1.6.2",
-  "minShellCode": 75,
+  "versionCode": 76,
+  "versionName": "1.6.3",
+  "minShellCode": 76,
   "forceUpdate": false,
   "changelog": [
-    "v1.6.2 / versionCode 75 正式签名版：与 v73/v74 同签名，可直接覆盖安装",
-    "全面适配主流折叠屏（三星 Z Fold/Flip、华为 Mate X/Pura X/Pocket、小米 MIX Fold/Flip）",
-    "内屏展开态（>=720px）合理限宽居中并协调 Dock 比例；超窄外屏（<=340px）防挤压溢出；悬停/分屏矮屏弹窗改用 dvh 防裁切",
-    "标注台在展开/合上切换与分屏时自动约束缩放平移量（annotView），并对 resize 增加 rAF 合并节流防闪烁",
-    "AndroidManifest 显式声明 resizeableActivity=true，onConfigurationChanged 主动同步前端布局与主题"
+    "v1.6.3 / versionCode 76 正式签名版：与 v73/v74/v75 同签名，可直接覆盖安装",
+    "重构原生升级弹窗与签名冲突弹窗为 Apple iOS 极简黑白圆角卡片风格（自动适配深浅色模式）",
+    "升级弹窗新增版本对比胶囊、分条更新日志卡片与全宽圆角胶囊按钮，折叠屏/小屏自适应限宽防溢出",
+    "原生升级弹窗支持直接触发应用内下载与 SHA-256 校验（失败自动回退备用直链）"
   ],
-  "webBundleUrl": "https://guilao.top/guilao-web-75.zip",
-  "webSha256": "dd09d63fe7999f6c18d1f4ed0649acbac83ffecde5153470441af1e32de77505",
-  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.2.apk",
-  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.2.apk",
-  "url": "https://guilao.top/GuilaoWorkbench-v1.6.2.apk",
+  "webBundleUrl": "https://guilao.top/guilao-web-76.zip",
+  "webSha256": "eefdbb186f46e0f948fdcac09f56c3357e4e9505a017167e33759a98e3a0401c",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
   "apkUrls": [
-    "https://guilao.top/GuilaoWorkbench-v1.6.2.apk",
-    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.2/GuilaoWorkbench-v1.6.2.apk"
+    "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.3/GuilaoWorkbench-v1.6.3.apk"
   ],
-  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.2",
-  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.2/GuilaoWorkbench-v1.6.2.apk",
-  "lanzouUrl": "https://ssrvray.lanzout.com/igLux4kkcyta",
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.3",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.3/GuilaoWorkbench-v1.6.3.apk",
+  "lanzouUrl": "",
   "mirrorUrl": "",
-  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iWskb4kig6rc",
-  "lanzouLegacyVersion": "1.6.1",
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/igLux4kkcyta",
+  "lanzouLegacyVersion": "1.6.2",
   "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新版",
-  "apkSize": 2944874,
-  "apkSha256": "e6f35e29d56f051b0e360e434272d2da778ed8f2cf536c5c451afff0562837a4"
+  "apkSize": 2947746,
+  "apkSha256": "6e15859cd688f5452d18f6566a5473e35690392f645a31a10b375b6a67ece55e"
 }
