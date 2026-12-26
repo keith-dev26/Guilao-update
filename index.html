@@ -2417,6 +2417,130 @@
     .community-qr-frame img{border-radius:13px}
     .hero-community-link{margin-top:11px}
   }
+  /* ===== 小米 15 极窄等宽直边挖孔屏样机 + 底部横杠 ===== */
+  .hero-phone-screen.mi15-shell{
+    width:min(320px, 100%);
+    padding:7px;
+    border-radius:42px;
+    background:linear-gradient(155deg,#2b2c30 0%,#151517 48%,#2d2e33 100%);
+    box-shadow:
+      0 34px 72px rgba(0,0,0,0.22),
+      0 12px 26px rgba(0,0,0,0.12),
+      inset 0 0 0 1px rgba(255,255,255,0.22),
+      inset 0 1px 1px rgba(255,255,255,0.28);
+    position:relative;
+  }
+  .hero-phone-screen.mi15-shell::before{
+    content:"";
+    position:absolute;
+    right:-2.5px; top:118px;
+    width:3px; height:48px;
+    border-radius:0 2px 2px 0;
+    background:linear-gradient(180deg,#3a3b40,#1c1c1f);
+  }
+  .hero-phone-screen.mi15-shell::after{
+    content:"";
+    position:absolute;
+    right:-2.5px; top:184px;
+    width:3px; height:32px;
+    border-radius:0 2px 2px 0;
+    background:linear-gradient(180deg,#3a3b40,#1c1c1f);
+  }
+  .hero-phone-screen.mi15-shell .phone-screen{
+    aspect-ratio:auto;
+    border-radius:35px;
+    overflow:hidden;
+    background:#f4f4f5;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .mi15-status{
+    height:30px;
+    flex:0 0 30px;
+    padding:0 18px;
+    background:#f7f7f8;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:11px;
+    font-weight:700;
+    color:#111111;
+    letter-spacing:.01em;
+    position:relative;
+    z-index:2;
+    font-variant-numeric:tabular-nums;
+  }
+  .mi15-punch{
+    position:absolute;
+    left:50%;
+    top:9px;
+    transform:translateX(-50%);
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:radial-gradient(circle at 38% 35%,#2b313a 0%,#08080a 58%,#000 100%);
+    box-shadow:0 0 0 1px rgba(0,0,0,0.35);
+    z-index:4;
+    pointer-events:none;
+  }
+  .mi15-sys-icons{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    color:#111111;
+    font-size:10px;
+    font-weight:800;
+  }
+  .mi15-bat{
+    display:inline-flex;
+    align-items:center;
+    width:20px;
+    height:10px;
+    padding:1.5px;
+    border:1.2px solid #111111;
+    border-radius:3px;
+    position:relative;
+    box-sizing:border-box;
+  }
+  .mi15-bat::after{
+    content:"";
+    position:absolute;
+    right:-3px; top:2.5px;
+    width:1.8px; height:3.5px;
+    border-radius:0 1px 1px 0;
+    background:#111111;
+  }
+  .mi15-bat i{
+    display:block;
+    width:82%;
+    height:100%;
+    border-radius:1.2px;
+    background:#111111;
+  }
+  .hero-phone-screen.mi15-shell img{
+    width:100%;
+    height:auto;
+    display:block;
+    object-fit:contain;
+    object-position:top center;
+    background:#f4f4f5;
+  }
+  .mi15-homebar-wrap{
+    height:18px;
+    flex:0 0 18px;
+    background:#f4f4f5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:2;
+  }
+  .mi15-homebar{
+    width:104px;
+    height:4px;
+    border-radius:999px;
+    background:rgba(17,17,17,0.42);
+  }
 </style>
 </head>
 <body>
