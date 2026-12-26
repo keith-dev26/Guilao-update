@@ -1,30 +1,30 @@
 {
-  "versionCode": 78,
-  "versionName": "1.6.5",
-  "minShellCode": 78,
+  "versionCode": 79,
+  "versionName": "1.6.6",
+  "minShellCode": 79,
   "forceUpdate": false,
   "changelog": [
     "同签名升级，老用户可直接覆盖安装",
-    "全面适配 1K/2K 竖屏、折叠屏与平板",
-    "首页新增版本提示、门锁密码与竖屏长图名片",
-    "量尺支持拼音搜索、折叠样式抽屉与长按调序"
+    "修复更新弹窗日志过长遮挡底部按钮",
+    "修复更新弹窗支持左右边缘侧滑返回",
+    "同步包含 v1.6.5 全部新功能与适配"
   ],
-  "webBundleUrl": "https://guilao.top/guilao-web-78.zip",
-  "webSha256": "7a8be1ca99b5600d896370e9d281044320f93445df5bc657b7492df652972c10",
-  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.5.apk",
-  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.5.apk",
-  "url": "https://guilao.top/GuilaoWorkbench-v1.6.5.apk",
+  "webBundleUrl": "https://guilao.top/guilao-web-79.zip",
+  "webSha256": "d7caa751274c9781c5a24e1e2736845bc81dfba2ce1f8f6ecb18cae26fe41f94",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.6.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.6.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.6.6.apk",
   "apkUrls": [
-    "https://guilao.top/GuilaoWorkbench-v1.6.5.apk",
-    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.5/GuilaoWorkbench-v1.6.5.apk"
+    "https://guilao.top/GuilaoWorkbench-v1.6.6.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.6/GuilaoWorkbench-v1.6.6.apk"
   ],
-  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.5",
-  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.5/GuilaoWorkbench-v1.6.5.apk",
-  "lanzouUrl": "https://ssrvray.lanzout.com/iO2v84kwmzuj",
-  "mirrorUrl": "https://ssrvray.lanzout.com/iO2v84kwmzuj",
-  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iU3NV4kkkk7c",
-  "lanzouLegacyVersion": "1.6.3",
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.6",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.6/GuilaoWorkbench-v1.6.6.apk",
+  "lanzouUrl": "",
+  "mirrorUrl": "",
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iO2v84kwmzuj",
+  "lanzouLegacyVersion": "1.6.5",
   "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新版",
-  "apkSize": 3578243,
-  "apkSha256": "7b6d5a48a9c256ed37d11be0c058899779c379e724a420356871f5145e95e51e"
+  "apkSize": 3579255,
+  "apkSha256": "2f87585cc9f1e576bdb339bf615fe4f1ae0cf7aaf8c40d5bfac444354c767d60"
 }
