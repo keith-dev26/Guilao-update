@@ -1,30 +1,33 @@
 {
-  "versionCode": 76,
-  "versionName": "1.6.3",
-  "minShellCode": 76,
+  "versionCode": 77,
+  "versionName": "1.6.4",
+  "minShellCode": 77,
   "forceUpdate": false,
   "changelog": [
-    "v1.6.3 / versionCode 76 正式签名版：与 v73/v74/v75 同签名，可直接覆盖安装",
-    "重构原生升级弹窗与签名冲突弹窗为 Apple iOS 极简黑白圆角卡片风格（自动适配深浅色模式）",
-    "升级弹窗新增版本对比胶囊、分条更新日志卡片与全宽圆角胶囊按钮，折叠屏/小屏自适应限宽防溢出",
-    "原生升级弹窗支持直接触发应用内下载与 SHA-256 校验（失败自动回退备用直链）"
+    "v1.6.4 / versionCode 77 正式签名版：与 v73~v76 同签名，可直接覆盖安装",
+    "新增项目「色卡档案」与「颜色色卡」照片分类，支持部位、品牌色号、基材、表面工艺、厚度（5~54mm 快选+自定义）与确认状态",
+    "新增量尺标尺寸左上角正方形加大版实时局部放大镜（2.6×，松手即消，靠近左上角自动避让）",
+    "Dock 栏「设置」改为「我的」，新增「工资与提成」（按月/全年、任意年月、下单额/面积/底薪/1%~50%提成/备注），并将外观与显示、尺寸语音播报、成本快算、门店信息统一改为清爽外级卡片",
+    "新增「门店信息」中心：板材品牌花色（附图+独立单价+详情编辑）、五金配件、价格详情（附图+Excel 上传调用WPS/Excel打开）、门店收款账户（微信/支付宝收款码+一键生成收款海报）、产品库、其他；首页门店名片支持一键生成名片图存相册",
+    "新建项目与详情新增「门锁密码」（含一键复制）；黑白主题弹窗支持自定义 RGB 强调色与更大触控按键；全局弹窗统一居中自适应高度并加粗关闭按钮",
+    "优化低配安卓流畅度（移除量尺首页常驻循环动画）；首页项目卡片精简紧凑；新照片缩略图直写 IndexedDB 防存储写满；「联系与支持」新增微信反馈（纯二维码）与施舍开发者收款码"
   ],
-  "webBundleUrl": "https://guilao.top/guilao-web-76.zip",
-  "webSha256": "eefdbb186f46e0f948fdcac09f56c3357e4e9505a017167e33759a98e3a0401c",
-  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
-  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
-  "url": "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
+  "webBundleUrl": "https://guilao.top/guilao-web-77.zip",
+  "webSha256": "773185f15aa91429c4839611e2061fcee042c6be50641413731babe054502bfe",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.6.4.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.6.4.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.6.4.apk",
   "apkUrls": [
-    "https://guilao.top/GuilaoWorkbench-v1.6.3.apk",
-    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.3/GuilaoWorkbench-v1.6.3.apk"
+    "https://guilao.top/GuilaoWorkbench-v1.6.4.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.4/GuilaoWorkbench-v1.6.4.apk"
   ],
-  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.3",
-  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.3/GuilaoWorkbench-v1.6.3.apk",
-  "lanzouUrl": "https://ssrvray.lanzout.com/iU3NV4kkkk7c",
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.4",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.4/GuilaoWorkbench-v1.6.4.apk",
+  "lanzouUrl": "",
   "mirrorUrl": "",
-  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/igLux4kkcyta",
-  "lanzouLegacyVersion": "1.6.2",
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/iU3NV4kkkk7c",
+  "lanzouLegacyVersion": "1.6.3",
   "lanzouLegacyNote": "旧链接仅作历史留档，新装/升级请走最新版",
-  "apkSize": 2947746,
-  "apkSha256": "6e15859cd688f5452d18f6566a5473e35690392f645a31a10b375b6a67ece55e"
+  "apkSize": 3279920,
+  "apkSha256": "28c1ec2a7fa3dbda5e444d3933584314a271718c73839c817b73f5c632e25225"
 }
