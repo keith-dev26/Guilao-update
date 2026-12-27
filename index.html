@@ -2541,6 +2541,86 @@
     border-radius:999px;
     background:rgba(17,17,17,0.42);
   }
+/* ===== 首页更新公告卡片与历史日志 ===== */
+.hero-changelog-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(17, 17, 17, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  max-width: 560px;
+}
+.hc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.hc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111111;
+}
+.hc-ver {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hc-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3f3f46;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.hc-list li { margin: 2px 0; }
+.hc-history {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(17, 17, 17, 0.12);
+}
+.hc-history summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #52525b;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hc-history summary::-webkit-details-marker { display: none; }
+.hc-history summary::after { content: '展开 ▾'; font-size: 11px; color: #71717a; }
+.hc-history[open] summary::after { content: '收起 ▴'; }
+.hc-hist-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hc-hist-item {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #52525b;
+}
+.hc-hist-item strong {
+  color: #111111;
+  font-weight: 700;
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
 </style>
 </head>
 <body>
@@ -2558,6 +2638,7 @@
       <a href="#measure">量尺</a>
       <a href="#pricing">算价</a>
       <a href="#preview">预览</a>
+      <a href="#changelog">更新公告</a>
       <a href="#download">下载</a>
     </div>
     <a class="nav-cta" data-apk-link href="https://guilao.top/GuilaoWorkbench-v1.6.9.apk" target="_blank" rel="noopener noreferrer">下载 APK</a>
@@ -2598,7 +2679,28 @@
           <span aria-hidden="true">↓</span>
         </a>
         <p class="hero-note">Android 7.0+ · 黑白液态玻璃 · 本地优先 · 蓝奏云 / GitHub 双通道下载</p>
-        <p class="beta-tip"><strong>正式签名版 v1.6.9（versionCode 81）</strong>：与 v73 为同一正式签名，可直接覆盖安装，无需卸载重装；修复标注台操作历史栈撤销、吸附持久化、启动闪白、拍照后台回收与多项原生/下载健壮性问题。</p>
+                <p class="beta-tip"><strong>正式签名版 v1.6.9（构建 82）</strong>：与历史正式版同一签名，可直接覆盖安装并保留全部本地数据。</p>
+        <div class="hero-changelog-card" id="changelog" aria-label="更新公告">
+          <div class="hc-head">
+            <span class="hc-title">更新公告</span>
+            <span class="hc-ver" id="hcLatestVer">v1.6.9 · 构建 82</span>
+          </div>
+          <ul class="hc-list" id="hcLatestList">
+            <li>量尺字号改为 1–30 档调节，新增 5 种免费字体，斜线数字自动随角度旋转。</li>
+            <li>双击尺寸线任意移动位置，换色不影响旧线；点右上角喇叭一键开关播报。</li>
+            <li>升级 10MB 高清离线语音包：删英语、新增四川话（407 词），同步升级标准/可爱/广东话。</li>
+            <li>修复华为 P20 等手机识别不到本机相册问题，支持图库多选批量导入。</li>
+          </ul>
+          <details class="hc-history">
+            <summary>历史更新记录</summary>
+            <div class="hc-hist-list">
+              <div class="hc-hist-item"><strong>v1.6.8 (81)</strong>顶栏改名「工作台」，版本号支持红点提醒更新；新建项目一屏横排并升级百家姓智能识别；全站按钮 2px 加粗边框。</div>
+              <div class="hc-hist-item"><strong>v1.6.7 (80)</strong>适配华为 P20 等窄屏安卓比例；项目卡片更紧凑（显示完整手机号与密码）；年月栏整合双列滚轮并支持跨月拼音全局搜索。</div>
+              <div class="hc-hist-item"><strong>v1.6.6 (79)</strong>修复更新弹窗内容过长遮挡底部按钮问题，支持安卓边缘左右滑动返回关闭弹窗。</div>
+              <div class="hc-hist-item"><strong>v1.6.5 (78)</strong>上线门店信息 7 大产品分类与竖屏名片长图；新增工资与提成统计、色卡档案、本机快照二级窗口；照片统一支持长按排序与删除。</div>
+            </div>
+          </details>
+        </div>
       </div>
 
       <div class="hero-visual reveal delay-1">
@@ -3013,7 +3115,28 @@
           </div>
           <h2>装进手机，马上开工。</h2>
           <p class="copy-lead">主按钮提供最新正式签名 APK 直链（v1.6.1 / versionCode 74）；GitHub Releases 作为备用下载通道，蓝奏云旧链仅作历史留档。安装后打开 App 会自动检查版本，也可在更新弹窗内直接下载并拉起安装后续更新。</p>
-          <p class="beta-tip"><strong>覆盖安装说明</strong>：v76 → v77 为同一正式签名，可直接覆盖安装，无需卸载重装。更早调试签名或旧签名用户仍需先导出备份、量尺原图存相册，再卸载重装本包。</p>
+                  <p class="beta-tip"><strong>正式签名版 v1.6.9（构建 82）</strong>：与历史正式版同一签名，可直接覆盖安装并保留全部本地数据。</p>
+        <div class="hero-changelog-card" id="changelog" aria-label="更新公告">
+          <div class="hc-head">
+            <span class="hc-title">更新公告</span>
+            <span class="hc-ver" id="hcLatestVer">v1.6.9 · 构建 82</span>
+          </div>
+          <ul class="hc-list" id="hcLatestList">
+            <li>量尺字号改为 1–30 档调节，新增 5 种免费字体，斜线数字自动随角度旋转。</li>
+            <li>双击尺寸线任意移动位置，换色不影响旧线；点右上角喇叭一键开关播报。</li>
+            <li>升级 10MB 高清离线语音包：删英语、新增四川话（407 词），同步升级标准/可爱/广东话。</li>
+            <li>修复华为 P20 等手机识别不到本机相册问题，支持图库多选批量导入。</li>
+          </ul>
+          <details class="hc-history">
+            <summary>历史更新记录</summary>
+            <div class="hc-hist-list">
+              <div class="hc-hist-item"><strong>v1.6.8 (81)</strong>顶栏改名「工作台」，版本号支持红点提醒更新；新建项目一屏横排并升级百家姓智能识别；全站按钮 2px 加粗边框。</div>
+              <div class="hc-hist-item"><strong>v1.6.7 (80)</strong>适配华为 P20 等窄屏安卓比例；项目卡片更紧凑（显示完整手机号与密码）；年月栏整合双列滚轮并支持跨月拼音全局搜索。</div>
+              <div class="hc-hist-item"><strong>v1.6.6 (79)</strong>修复更新弹窗内容过长遮挡底部按钮问题，支持安卓边缘左右滑动返回关闭弹窗。</div>
+              <div class="hc-hist-item"><strong>v1.6.5 (78)</strong>上线门店信息 7 大产品分类与竖屏名片长图；新增工资与提成统计、色卡档案、本机快照二级窗口；照片统一支持长按排序与删除。</div>
+            </div>
+          </details>
+        </div>
           <p class="beta-tip" id="versionChangelogTip"><strong>v1.6.9 更新日志</strong><br>· 全面适配安卓 1K / 2K 竖屏、折叠屏内外屏与安卓平板（双列/多列网格自适应），统一触控按钮与字号比例<br>· 首页新增「柜佬 v1.6.9」版本胶囊（静默文本提示不弹窗）、移除首页功德、项目卡片门锁密码与底部数量方块化<br>· 门店名片支持 6 张实拍、长按拖动调序/直弹删除与竖屏长图电子名片导出；项目照片/图纸迁入居中二级弹窗<br>· 量尺移除平移键（双指缩小复位震动）、编辑尺寸/文字样式折叠防键盘遮挡、新增离线拼音关联搜索与原生系统分享面板</p>
 
           <div class="source-switch" role="group" aria-label="下载源切换">
@@ -3748,6 +3871,25 @@
   /* ===== 启动：先同步默认下载入口，再读取 version.json ===== */
   updateDownloadUI();
   loadVersion();
+})();
+</script>
+<script>
+(function(){
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(v){
+      if (!v || !v.versionName) return;
+      var verEl = document.getElementById('hcLatestVer');
+      if (verEl) verEl.textContent = 'v' + v.versionName + (v.versionCode ? ' · 构建 ' + v.versionCode : '');
+      var listEl = document.getElementById('hcLatestList');
+      if (listEl && Array.isArray(v.changelog) && v.changelog.length) {
+        listEl.innerHTML = v.changelog.map(function(s){
+          var d = document.createElement('li');
+          d.textContent = String(s || '');
+          return d.outerHTML;
+        }).join('');
+      }
+    }).catch(function(){});
 })();
 </script>
 </body>
