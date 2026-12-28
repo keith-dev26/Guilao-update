@@ -1,30 +1,31 @@
 {
-    "versionCode":  82,
-    "versionName":  "1.6.9",
-    "minShellCode":  82,
-    "forceUpdate":  false,
-    "changelog":  [
-                      "同签名升级，老用户可直接覆盖安装",
-                      "字号改1-30档加5种字体，斜线文字跟随角度",
-                      "升级10M离线语音，新增四川话删英语扩407词",
-                      "修复华为P20相册识别，支持多选批量导入"
-                  ],
-    "webBundleUrl":  "https://guilao.top/guilao-web-82.zip",
-    "webSha256":  "e76374e254edb8de8187f5c3d472b8c07c33ed6efc6f9b1deda41d6caf973a9b",
-    "apkUrl":  "https://guilao.top/GuilaoWorkbench-v1.6.9.apk",
-    "downloadUrl":  "https://guilao.top/GuilaoWorkbench-v1.6.9.apk",
-    "url":  "https://guilao.top/GuilaoWorkbench-v1.6.9.apk",
-    "apkUrls":  [
-                    "https://guilao.top/GuilaoWorkbench-v1.6.9.apk",
-                    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.9/GuilaoWorkbench-v1.6.9.apk"
-                ],
-    "githubReleaseUrl":  "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.6.9",
-    "githubApkUrl":  "https://github.com/keith-dev26/Guilao-update/releases/download/v1.6.9/GuilaoWorkbench-v1.6.9.apk",
-    "lanzouUrl":  "https://ssrvray.lanzout.com/igKk24kyf4xg",
-    "mirrorUrl":  "https://ssrvray.lanzout.com/igKk24kyf4xg",
-    "lanzouLegacyUrl":  "https://ssrvray.lanzout.com/igRxj4kwt1zc",
-    "lanzouLegacyVersion":  "1.6.8",
-    "lanzouLegacyNote":  "旧链接仅作历史留档，新装/升级请走最新版",
-    "apkSize":  9948199,
-    "apkSha256":  "e838f99fd21ddbb19d4b23cd9ff6dd3c9388843d5dca06444a2bf3128994a3ee"
+  "versionCode": 83,
+  "versionName": "1.7.0",
+  "minShellCode": 83,
+  "forceUpdate": false,
+  "changelog": [
+    "同签名升级，老用户可直接覆盖安装并保留全部数据",
+    "新增安装补件单、生产周期催厂倒计时与离线个人作品集",
+    "量尺升级引线标记、白天全屏磨砂、2°吸附与边缘安全区",
+    "新增隐私脱敏、6阶段位勋章与静心每日抽签（柜佬黄历）",
+    "全面屏无断层融合，修复作品集上传/确认框与PDF多页预览"
+  ],
+  "webBundleUrl": "https://guilao.top/guilao-web-83.zip",
+  "webSha256": "c014b7339be1bd1e113462ccf826d23fbd852e7fc20e365ee70eb2f14df4578f",
+  "apkUrl": "https://guilao.top/GuilaoWorkbench-v1.7.0.apk",
+  "downloadUrl": "https://guilao.top/GuilaoWorkbench-v1.7.0.apk",
+  "url": "https://guilao.top/GuilaoWorkbench-v1.7.0.apk",
+  "apkUrls": [
+    "https://guilao.top/GuilaoWorkbench-v1.7.0.apk",
+    "https://github.com/keith-dev26/Guilao-update/releases/download/v1.7.0/GuilaoWorkbench-v1.7.0.apk"
+  ],
+  "githubReleaseUrl": "https://github.com/keith-dev26/Guilao-update/releases/tag/v1.7.0",
+  "githubApkUrl": "https://github.com/keith-dev26/Guilao-update/releases/download/v1.7.0/GuilaoWorkbench-v1.7.0.apk",
+  "lanzouUrl": "https://ssrvray.lanzout.com/igKk24kyf4xg",
+  "mirrorUrl": "https://ssrvray.lanzout.com/igKk24kyf4xg",
+  "lanzouLegacyUrl": "https://ssrvray.lanzout.com/igKk24kyf4xg",
+  "lanzouLegacyVersion": "1.6.9",
+  "lanzouLegacyNote": "新版本蓝奏云链接待上传同步，当前请优先使用主直链或 GitHub 通道",
+  "apkSize": 24985554,
+  "apkSha256": "b758202443ece2205b9b7035ba51fe65ed8e11d04a321a7aaf995b57b9d5d209"
 }
